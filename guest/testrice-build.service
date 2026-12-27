@@ -1,0 +1,20 @@
+[Unit]
+Description=Install a setup into this image and switch off
+ConditionPathExists=/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/build/raw
+Wants=network-online.target
+After=network-online.target systemd-user-sessions.service systemd-modules-load.service systemd-resolved.service
+
+[Service]
+User=rice
+PAMName=login
+WorkingDirectory=/home/rice
+Environment=TERM=xterm-256color LANG=en_US.UTF-8 MAKEFLAGS=-j8
+StandardOutput=file:/dev/ttyS1
+StandardError=inherit
+TimeoutStartSec=infinity
+ExecStartPre=+/usr/bin/mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,ro testrice /run/testrice
+ExecStart=/usr/bin/bash /run/testrice/guest/build
+ExecStopPost=+/usr/bin/systemctl poweroff
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+#cloud-config
+# First start of the plain Arch image: hand over to base.sh and switch off.
+runcmd:
+  - mkdir -p /run/testrice && mount -t 9p -o trans=virtio,version=9p2000.L,ro testrice /run/testrice
+  - bash /run/testrice/guest/base.sh > /dev/ttyS1 2>&1 && echo TESTRICE-BUILT > /dev/ttyS1
+  - sync; systemctl poweroff

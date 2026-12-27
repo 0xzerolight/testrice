@@ -1,0 +1,14 @@
+{
+  "title": "Caelestia",
+  "author": "soramane and the Caelestia contributors",
+  "look": "One soft frame around the screen, with panels that flow out of its edges",
+  "repo": "https://github.com/caelestia-dots/caelestia",
+  "wm": "hyprland",
+  "ready": "caelestia",
+  "settings": ".config/caelestia/hypr-user.lua",
+  "hint": "Super opens the launcher, Super+T a terminal.",
+  "try": ["super", "super", "super+t"],
+  "steps": ["paru -S caelestia-cli", "caelestia install"],
+  "minutes": 15,
+  "pace": [153925, 291311, 444788, 719640, 1139344, 1158624, 1163940, 1228264, 1248678, 1324887]
+}

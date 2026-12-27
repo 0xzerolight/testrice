@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""testrice: open someone else's desktop in a throwaway window.   testrice end-4   (see README.md)"""
+import argparse, contextlib, fcntl, functools, hashlib, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time
+import urllib.request
+
+HERE = pathlib.Path(__file__).resolve().parent
+CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
+OFFICIAL = "https://geo.mirror.pkgbuild.com"
+MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kernel.org/archlinux", "https://mirrors.xtom.de/archlinux",
+           "https://mirrors.dotsrc.org/archlinux", "https://mirror.leaseweb.net/archlinux", "https://mirrors.mit.edu/archlinux",
+           "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
+PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
+RICES = {d.name: json.loads((d / "rice.json").read_text()) for d in sorted((HERE / "rices").iterdir()) if (d / "rice.json").exists()}
+WM = {"hyprland": "Hyprland", "niri": "niri", "bspwm": "bspwm", "nscde": "FVWM"}
+BASE_PACE = [0, 0, 0, 0, 5669, 24046, 48393, 121521, 162059, 168647]
+
+
+def die(text):
+    sys.exit(f"testrice: {text}")
+
+
+# ---------------------------------------------------------------- the machine
+
+def qemu(title, disk, *extra):
+    return ["qemu-system-x86_64", "-name", title.replace(",", ",,"), "-machine", "q35,accel=kvm", "-cpu", "host",
+            "-smp", str(min(8, os.cpu_count())), "-m", "6G",
+            "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap,cache=unsafe",
+            "-device", "virtio-rng-pci",
+            "-boot", "menu=off", "-no-reboot", *extra]
+
+
+def ready_passt():
+    """The machine's way to the network. qemu's own hands it every service that listens only on this computer; passt can be told not to."""
+    if (CACHE / PASST).exists():
+        return
+    for need in ("make", "cc"):
+        if not shutil.which(need):
+            die(f"{need} is needed once, to build passt, and not installed.")
+    print("Fetching and building passt, the machine's network (once)", flush=True)
+    got = subprocess.run(["curl", "-fsSL", "--retry", "5", f"https://passt.top/passt/snapshot/{PASST}.tar"], stdout=subprocess.PIPE)
+    if got.returncode:
+        die("passt could not be fetched. Run the command again.")
+    if hashlib.sha256(got.stdout).hexdigest() != PASST_SHA256:
+        die("passt did not match its checksum and was not used.")
+    with tempfile.TemporaryDirectory(prefix="passt-", dir=CACHE) as source:
+        subprocess.run(["tar", "x", "-C", source], input=got.stdout, check=True)
+        made = subprocess.run(["make", "-C", f"{source}/{PASST}", "passt", f"VERSION={PASST}"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if made.returncode:
+            die("passt could not be built:\n" + made.stdout[-2000:])
+        os.replace(f"{source}/{PASST}/passt", CACHE / PASST)
+
+
+def boot(command, **how):
+    """Starts a machine with passt between it and the network. passt ends with it."""
+    ours, theirs = socket.socketpair()
+    with ours, theirs:
+        got = subprocess.run([CACHE / PASST, "--quiet", "--fd", str(theirs.fileno()), "--no-map-gw", "--address", "10.0.2.15/24", "--gateway", "10.0.2.2",
+                              "--dns-forward", "10.0.2.3"], pass_fds=[theirs.fileno()], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if got.returncode:
+            die("passt, the machine's network, did not start (on Ubuntu, see README.md under \"Room and what it needs\"):\n" + got.stderr)
+        return subprocess.Popen([*command, "-netdev", f"stream,id=net,server=off,addr.type=fd,addr.str={ours.fileno()}",
+                                 "-device", "virtio-net-pci,netdev=net"], pass_fds=[ours.fileno()], **how)
+
+
+def agent(folder):
+    """A socket through which test/guest.py runs commands inside."""
+    return ["-device", "virtio-serial-pci", "-chardev", f"socket,id=agent,path={folder}/agent,server=on,wait=off", "-device", "virtserialport,chardev=agent,name=org.qemu.guest_agent.0"]
+
+
+def tell(key, value):
+    """A value the guest reads from /sys/firmware/qemu_fw_cfg/by_name/opt/testrice/."""
+    return ["-fw_cfg", f"name=opt/testrice/{key},string={value.replace(',', ',,')}"] if value else []
+
+
+# ---------------------------------------------------------------- building images
+
+@functools.cache
+def mirror():
+    """The fastest of a few Arch mirrors from here, good for a day: one can be seventy times as fast as another."""
+    known = CACHE / "mirror"
+    if known.exists() and time.time() - known.stat().st_mtime < 86400:
+        return known.read_text()
+    print("Looking for a fast Arch mirror", end="", flush=True)
+
+    def speed(url):
+        got = subprocess.run(["curl", "-sfL", "-m", "2", "-o", os.devnull, "-w", "%{speed_download} %{http_code}", url + "/extra/os/x86_64/extra.files"],
+                             capture_output=True, text=True).stdout.split()
+        return float(got[0]) if got[1] == "200" else 0.0
+
+    rate, best = max((speed(m), m) for m in MIRRORS)
+    if not rate:
+        die("no Arch mirror answered. Is this machine online?")
+    print(f": {best} ({rate / 1e6:.1f} MB/s)")
+    known.write_text(best)
+    return best
+
+
+def fetch_arch():
+    disk = CACHE / "arch.qcow2"
+    if disk.exists():
+        return disk
+    images, official = mirror() + "/images/latest/", OFFICIAL + "/images/latest/"
+    listing = urllib.request.urlopen(official, timeout=30).read().decode()
+    name = sorted(set(re.findall(r'"(Arch-Linux-x86_64-cloudimg-[\d.]+qcow2)"', listing)))[-1]
+    want = urllib.request.urlopen(official + name + ".SHA256", timeout=30).read().decode().split()[0]
+    print(f"Fetching {name}")
+    part = CACHE / name
+    if subprocess.run(["curl", "-fL", "-C", "-", "--retry", "5", "-#", "-o", part, images + name]).returncode:
+        die("the download stopped. Run the same command again and it goes on from there.")
+    with open(part, "rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != want:
+            part.unlink()
+            die("the Arch image did not match its checksum and was deleted. Run the command again.")
+    part.rename(disk)
+    return disk
+
+
+def done_part(written, pace):
+    """How far an installation is, 0 to 1. `pace` is how long its log was after each tenth of the time it took once."""
+    marks = [0, *pace]
+    for i in range(len(marks) - 1):
+        if written <= marks[i + 1]:
+            return (i + (written - marks[i]) / max(1, marks[i + 1] - marks[i])) / (len(marks) - 1)
+    return 0.99
+
+
+def gigabytes(*files):
+    return f"{sum(f.stat().st_blocks for f in files if f.exists()) * 512 / 1e9:.1f} GB"
+
+
+def build(target, below, what, pace, *extra):
+    """Boots a copy-on-write layer over `below`, lets the guest install into it, keeps it if that went well."""
+    part, log = target.with_suffix(".part"), CACHE / f"{target.stem}.log"
+    part.unlink(missing_ok=True)
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", below.name, "-F", "qcow2", part, "40G"], check=True)
+    (CACHE / "pkg").mkdir(exist_ok=True)
+    log.write_bytes(b"")
+    fast = mirror()
+    print(f"{what}\n  log: {log}", flush=True)
+    t0, sizes = time.time(), []
+    vm = boot(qemu("testrice, building", part, "-display", "none", "-vga", "none", "-serial", "null", "-serial", f"file:{log}", *tell("mirror", fast),
+                   "-virtfs", f"local,path={HERE},mount_tag=testrice,security_model=none,readonly=on",
+                   "-virtfs", f"local,path={CACHE / 'pkg'},mount_tag=pkg,security_model=none", *extra), stdin=subprocess.DEVNULL)
+    try:
+        while vm.poll() is None:
+            time.sleep(1)
+            sizes.append(log.stat().st_size)
+            if sys.stdout.isatty():
+                gone, part_done = time.time() - t0, done_part(sizes[-1], pace)
+                with open(log, "rb") as f:
+                    f.seek(max(0, sizes[-1] - 2000))
+                    lines = [l for l in re.split(r"[\r\n]+", re.sub(r"\x1b\[[\d;?]*\w", "", f.read().decode(errors="replace"))) if l.strip()]
+                left = max(1, round(gone * (1 - part_done) / part_done / 60)) if part_done > 0.05 else 0
+                now = f"  {part_done:4.0%}  {'█' * round(part_done * 20):░<20}  {f'about {left} min left' if left else '':<19}  {lines[-1].strip() if lines else ''}"
+                print("\r\x1b[K" + "".join(c for c in now if c.isprintable())[:shutil.get_terminal_size().columns - 1], end="", flush=True)
+    except BaseException:
+        part.unlink()
+        raise
+    finally:
+        if vm.poll() is None:
+            vm.terminate()
+            vm.wait()
+    print("\r\x1b[K" if sys.stdout.isatty() else "", end="")
+    if "TESTRICE-BUILT" not in log.read_text(errors="replace"):
+        part.unlink()
+        die(f"{what.lower()} failed; the end of {log} says why.")
+    part.rename(target)
+    # For whoever adds a setup: its `pace`, to put into rice.json.
+    target.with_suffix(".pace").write_text(json.dumps([sizes[len(sizes) * i // 10 - 1] for i in range(1, 11)]) + "\n")
+    took = round((time.time() - t0) / 60)
+    print(f"  done in {f'{took} min' if took else 'less than a minute'}, {gigabytes(target)}")
+
+
+@contextlib.contextmanager
+def alone(what):
+    """Two testrices may install at once, but not the same thing."""
+    with open(CACHE / f"{what}.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Another testrice is installing this; waiting for it.", flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def ready_image(name, rebuild, look=None):
+    """The image of a setup, with whatever is missing below it built first."""
+    base, image, rice = CACHE / "base.qcow2", CACHE / f"rice-{name}.qcow2", RICES[name]
+    if image.exists() and not rebuild:
+        return image
+    if shutil.disk_usage(CACHE).free < 25e9:
+        die(f"less than 25 GB free for {CACHE}; installing needs that much room.")
+    with alone("base"):
+        if not base.exists():
+            for old in CACHE.glob("rice-*.qcow2"):  # layers over a base that is gone
+                old.unlink()
+            below = fetch_arch()
+            # cloud-init in the Arch image looks for a disk of this name on its first start, and for what to do on it.
+            build(base, below, "Preparing the Arch machine (once)", BASE_PACE,
+                  "-drive", f"if=virtio,format=raw,readonly=on,file.driver=vvfat,file.dir={HERE / 'guest/cloud-init'},file.label=cidata")
+    with alone(name):
+        if rebuild or not image.exists():
+            build(image, base, f"Installing {rice['title']} with its author's installer (once)", rice["pace"], *tell("build", name), *(agent(look) if look else []))
+    return image
+
+
+# ---------------------------------------------------------------- the desktop
+
+def ask(*command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def keyboard():
+    """This desktop's own (layout, variant), read only."""
+    file = pathlib.Path(os.environ.get("XDG_CONFIG_HOME") or pathlib.Path.home() / ".config") / "kxkbrc"
+    if "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "") and file.exists():
+        got = dict(l.split("=", 1) for l in file.read_text().splitlines() if "=" in l)
+        if got.get("LayoutList") and got.get("Use") == "true":
+            return got["LayoutList"], got.get("VariantList", "")
+    if "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+        got = [s.partition("+") for s in re.findall(r"'xkb', '([^']+)'", ask("gsettings", "get", "org.gnome.desktop.input-sources", "sources"))]
+        if got:
+            return ",".join(g[0] for g in got), ",".join(g[2] for g in got)
+    got = dict(re.findall(r"X11 (Layout|Variant): (\S+)", ask("localectl", "status")))
+    return got.get("Layout", "us"), got.get("Variant", "")
+
+
+def timezone():
+    where = os.path.realpath("/etc/localtime")
+    return where.split("zoneinfo/")[1] if "zoneinfo/" in where else "UTC"
+
+
+def open_desktop(name, image, args):
+    rice = RICES[name]
+    layout, _, variant = args.keyboard.partition(":") if args.keyboard else (keyboard()[0], "", keyboard()[1])
+    width, height = args.size.split("x")
+    if args.headless:
+        display = "egl-headless" + (f",rendernode={args.rendernode}" if args.rendernode else "")
+    else:
+        display = "gtk,gl=on,show-menubar=off,grab-on-hover=on,zoom-to-fit=off"
+    with tempfile.TemporaryDirectory(prefix="testrice-", dir=os.environ.get("XDG_RUNTIME_DIR")) as run:
+        run = pathlib.Path(run)
+        control = pathlib.Path(args.headless) if args.headless else run
+        # Everything the desktop writes goes to a file qemu has already deleted, so it is gone however this ends.
+        throwaway = CACHE / "throwaway"
+        throwaway.mkdir(exist_ok=True)
+        ear = socket.socket(socket.AF_UNIX)
+        ear.bind(str(run / "ready"))
+        ear.listen(1)
+        t0 = time.time()
+        vm = boot(qemu(
+            f"{rice['title']} by {rice['author']}", image, "-snapshot", "-display", display, "-device", f"virtio-gpu-gl-pci,xres={width},yres={height}", "-vga", "none",
+            "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
+            "-audiodev", "none,id=quiet", "-device", "ich9-intel-hda", "-device", "hda-duplex,audiodev=quiet",
+            *agent(control), "-chardev", f"socket,id=ready,path={run}/ready", "-device", "virtserialport,chardev=ready,name=testrice.ready",
+            "-serial", "null",
+            "-fw_cfg", f"name=opt/testrice/session,file={HERE / 'guest/session'}", *tell("run", name), *tell("wm", rice["wm"] if rice["wm"] in ("hyprland", "niri") else "x11"),
+            *tell("ready", rice["ready"]), *tell("settings", rice.get("settings")), *tell("start", rice.get("start")), *tell("size", args.size), *tell("layout", layout), *tell("variant", variant), *tell("timezone", timezone())),
+            env=os.environ | {"TMPDIR": str(throwaway)}, start_new_session=True, stderr=open(run / "errors", "w"))
+        print(f"Opening {rice['title']} by {rice['author']}. Close the window when you are done.", flush=True)
+
+        def listen():
+            line, _ = ear.accept()
+            if b"ready" in line.recv(64):
+                print(f"  The desktop is up after {time.time() - t0:.0f} seconds. While the mouse is over it, your keys go to it.\n"
+                      f"  {rice['hint']}\n  If it locks itself, the password is rice.", flush=True)
+
+        threading.Thread(target=listen, daemon=True).start()
+        try:
+            code = vm.wait()
+        except KeyboardInterrupt:
+            code = 0
+        finally:
+            if vm.poll() is None:
+                vm.terminate()
+                vm.wait()
+        if code:
+            die("the machine stopped with an error:\n" + (run / "errors").read_text())
+    print(f"\nGone. Nothing of it was kept, and nothing of yours was touched.\n\n{rice['title']} is by {rice['author']}: {rice['repo']}\n"
+          "To have it for real, on Arch Linux, the author's own steps are:\n")
+    for step in rice["steps"]:
+        print(f"    {step}")
+    print()
+
+
+def listing():
+    print("\nOpen one with  testrice NAME\n")
+    for name, rice in RICES.items():
+        image = CACHE / f"rice-{name}.qcow2"
+        print(f"  {name:<12}{rice['look']}\n  {'':<12}{rice['title']} by {rice['author']}, on {WM[rice['wm']]}; "
+              + (f"installed, {gigabytes(image)}" if image.exists() else f"first time about {rice['minutes']} min") + "\n")
+    print(f"All of it takes {gigabytes(*CACHE.rglob('*'))} in {CACHE}. Remove one with  testrice --remove NAME\n")
+
+
+def remove(name):
+    image = CACHE / f"rice-{name}.qcow2"
+    if not image.exists():
+        die(f"{name} is not installed.")
+    if subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64 .*file={re.escape(str(image))},"], stdout=subprocess.DEVNULL).returncode == 0:
+        die(f"{name} is open. Close its window first.")
+    size = gigabytes(image)
+    for file in (image, image.with_suffix(".log"), image.with_suffix(".pace")):
+        file.unlink(missing_ok=True)
+    print(f"{RICES[name]['title']} is removed, {size} freed.")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="testrice", description="Open someone else's Linux desktop in a throwaway window.",
+                                epilog="Without a name it lists the setups there are.")
+    p.add_argument("rice", nargs="?", choices=RICES, metavar="SETUP")
+    p.add_argument("--size", default="1600x900", help="size of the screen in the window (default 1600x900)")
+    p.add_argument("--keyboard", metavar="LAYOUT[:VARIANT]", help="instead of your own layout, e.g. de or us:dvorak")
+    p.add_argument("--rebuild", action="store_true", help="install the setup again from its author's newest version")
+    p.add_argument("--install", action="store_true", help="install the setup and do not open it")
+    p.add_argument("--remove", action="store_true", help="delete the installed setup")
+    p.add_argument("--headless", metavar="FOLDER", help="for tests: no window; the socket for test/guest.py goes to FOLDER")
+    p.add_argument("--rendernode", help="for tests: with --headless, the graphics card to draw on")
+    args = p.parse_args()
+    if not args.rice:
+        return listing()
+    if args.remove:
+        return remove(args.rice)
+    if not re.fullmatch(r"\d+x\d+", args.size):
+        die("--size is WIDTHxHEIGHT, such as 1920x1080.")
+    for end in (signal.SIGTERM, signal.SIGHUP):  # so that a machine never outlives the command that opened it
+        signal.signal(end, lambda *a: sys.exit(1))
+    for need in ("qemu-system-x86_64", "qemu-img", "curl"):
+        if not shutil.which(need):
+            die(f"{need} is needed and not installed.")
+    if not os.access("/dev/kvm", os.R_OK | os.W_OK):
+        die("/dev/kvm cannot be used. Turn virtualization on in the BIOS, or join its group: sudo usermod -aG kvm $USER")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    ready_passt()
+    image = ready_image(args.rice, args.rebuild, args.headless)
+    if not args.install:
+        open_desktop(args.rice, image, args)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nStopped.")

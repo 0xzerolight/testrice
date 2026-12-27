@@ -1,0 +1,62 @@
+#!/bin/bash
+# Gives the setup the host's keyboard layout and a screen of the size asked for, starts it and says when it is there.
+# Handed to the machine at every start, so a change here needs no new image.
+# A session begun by a service keeps the right to set wake alarms, which a login drops; bubblewrap then refuses to run,
+# and with it everything that loads pictures through it.
+[ "${1:-}" = plain ] || exec setpriv --inh-caps=-all --ambient-caps=-all "$0" plain
+said() { sudo cat "/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/$1/raw" 2>/dev/null; }
+wm=$(said wm) ready=$(said ready) layout=$(said layout) variant=$(said variant) size=$(said size)
+export XDG_SESSION_TYPE=$([ "$wm" = x11 ] && echo x11 || echo wayland)
+
+# For X11, and for niri wherever a setup leaves the layout open.
+sudo localectl --no-convert set-x11-keymap "$layout" "" "$variant"
+
+there() { # what is on the screen, by name
+  case $wm in
+    hyprland) HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1) hyprctl layers ;;
+    niri) NIRI_SOCKET=$(ls -t "$XDG_RUNTIME_DIR"/niri.*.sock | head -1) niri msg layers ;;
+    x11) DISPLAY=:0 xwininfo -root -tree ;;
+  esac 2>/dev/null
+}
+(
+  until there | grep -qE "$ready"; do sleep 0.2; done
+  sleep 1
+  echo ready | sudo tee /dev/virtio-ports/testrice.ready >/dev/null
+) &
+
+case $wm in
+  hyprland)
+    # In the file the author keeps for a user's own settings: some setups reload Hyprland, which undoes anything said at run time.
+    settings=$HOME/$(said settings)
+    mkdir -p "${settings%/*}"
+    cat >> "$settings" <<END
+
+hl.config({ input = { kb_layout = '$layout', kb_variant = '$variant' } })
+hl.monitor({ output = "", mode = "$size@75", position = "auto", scale = 1 })
+END
+    start=$(said start)
+    exec ${start:-start-hyprland} ;;
+  niri)
+    cat >> ~/.config/niri/config.kdl <<END
+
+output "Virtual-1" {
+    mode custom=true "$size@75"
+    scale 1
+}
+END
+    exec niri-session ;;
+  x11)
+    sudo tee /etc/X11/xorg.conf.d/10-screen.conf >/dev/null <<END
+Section "Monitor"
+    Identifier "Virtual-1"
+    $(cvt ${size/x/ } 75 | sed -n 's/Modeline "[^"]*"/Modeline "asked"/p')
+    Option "PreferredMode" "asked"
+EndSection
+END
+    # What Arch's own start file does first: it tells the user's services which screen to use.
+    cat > ~/.xinitrc <<END
+for part in /etc/X11/xinit/xinitrc.d/?*.sh; do . "\$part"; done
+exec $(said start)
+END
+    exec startx -- vt1 ;;
+esac

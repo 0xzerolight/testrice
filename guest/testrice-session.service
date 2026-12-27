@@ -1,0 +1,24 @@
+[Unit]
+Description=The desktop
+ConditionPathExists=/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/run/raw
+After=systemd-user-sessions.service systemd-modules-load.service dbus.service systemd-logind.service
+
+[Service]
+User=rice
+PAMName=login
+WorkingDirectory=/home/rice
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland XDG_SEAT=seat0 XDG_VTNR=1 LANG=en_US.UTF-8
+ExecStartPre=+/usr/bin/bash -c 'ln -sf /usr/share/zoneinfo/$(cat /sys/firmware/qemu_fw_cfg/by_name/opt/testrice/timezone/raw) /etc/localtime'
+# The host hands over the script, so that a change in it needs no new image.
+ExecStartPre=+/usr/bin/install -m755 /sys/firmware/qemu_fw_cfg/by_name/opt/testrice/session/raw /run/testrice-session
+ExecStart=/run/testrice-session
+# Logging out ends the machine, and with it the window.
+ExecStopPost=+/usr/bin/systemctl poweroff
+
+[Install]
+WantedBy=multi-user.target
