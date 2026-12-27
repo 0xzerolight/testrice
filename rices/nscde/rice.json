@@ -1,0 +1,14 @@
+{
+  "title": "NsCDE",
+  "author": "Hegel3DReloaded",
+  "look": "A Unix workstation from 1995, working today: the CDE desktop with its front panel",
+  "repo": "https://github.com/NsCDE/NsCDE",
+  "wm": "nscde",
+  "start": "nscde",
+  "ready": "FrontPanel",
+  "hint": "Right-click the background for the menu; the panel at the bottom opens the rest.",
+  "try": [],
+  "steps": ["yay -S nscde", "nscde   (from an X session, or choose it at the login screen)"],
+  "minutes": 3,
+  "pace": [113, 13079, 13625, 14171, 14717, 23165, 60757, 103571, 126284, 128359]
+}

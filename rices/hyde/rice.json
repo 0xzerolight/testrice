@@ -1,0 +1,15 @@
+{
+  "title": "HyDE",
+  "author": "the HyDE Project",
+  "look": "A dozen complete themes to switch between, each with its own wallpapers, bar and colours",
+  "repo": "https://github.com/HyDE-Project/HyDE",
+  "wm": "hyprland",
+  "start": "uwsm start -e -D Hyprland hyprland.desktop",
+  "ready": "waybar",
+  "settings": ".config/hypr/hyprland.lua",
+  "hint": "Super+A opens the launcher, Super+T a terminal, Super+Shift+T the themes, Super+Shift+W the wallpapers, Super+/ the list of keys.",
+  "try": ["super+a", "esc", "super+shift+t", "esc", "super+shift+w", "esc", "super+/", "esc", "super+t"],
+  "steps": ["sudo pacman -S --needed git base-devel", "git clone --depth 1 https://github.com/HyDE-Project/HyDE ~/HyDE", "cd ~/HyDE/Scripts && ./install.sh"],
+  "minutes": 13,
+  "pace": [18776, 36314, 36314, 92522, 106082, 106140, 106271, 106640, 107132, 506858]
+}

@@ -1,0 +1,54 @@
+"""press KEYS "TEXT=KEY"... -- COMMAND...: runs a full-screen installer in a terminal of its own. Once its menu stands still
+it gets KEYS, one after the other; whenever TEXT shows up after that, it gets the KEY for it, until it ends.
+The sixth time a TEXT shows up, a step keeps failing, and that is the end too.
+Only lines with new words are passed on: the log goes through a serial port, and an animation repainted through it
+keeps a processor so busy that the machine loses its network."""
+import fcntl, os, pty, re, select, struct, sys, termios, time
+
+KEYS = {"up": b"\x1b[A", "down": b"\x1b[B", "enter": b"\r", "space": b" "}
+split = sys.argv.index("--")
+first, answers, command = sys.argv[1].split(), dict(a.split("=") for a in sys.argv[2:split]), sys.argv[split + 1:]
+seen, given = b"", dict.fromkeys(answers, 0)
+pid, terminal = pty.fork()
+if pid == 0:
+    os.execvp(command[0], command)
+said = set()
+fcntl.ioctl(terminal, termios.TIOCSWINSZ, struct.pack("HHHH", 50, 120, 0, 0))
+
+
+def press(keys):
+    for key in keys:
+        os.write(terminal, KEYS.get(key, key.encode()))
+        time.sleep(0.5)
+
+
+def log(screen):
+    for line in re.split(r"[\r\n]|\x1b\[[0-9;]*H", screen.decode(errors="replace")):
+        line = re.sub(r"\x1b(\[[0-9;?]*[A-Za-z]|\][^\x07\x1b]*(\x07|\x1b\\\\)?|.)", "", line).strip(" │╭╮╰╯─━")
+        words = re.sub(r"[^a-z]", "", line.lower())
+        if len(words) > 3 and words not in said:
+            said.add(words)
+            print(line, flush=True)
+
+
+while True:
+    if not select.select([terminal], [], [], 5)[0]:
+        press(first)
+        first = []
+        continue
+    try:
+        new = os.read(terminal, 65536)
+    except OSError:
+        break
+    log(new)
+    seen = (seen + new)[-65536:]
+    for text, key in answers.items():
+        if not first and text.encode() in seen:
+            given[text] += 1
+            if given[text] > 5:
+                sys.exit(f"The installer keeps saying: {text}")
+            time.sleep(5)  # what made the step fail may need a moment
+            press([key])
+            termios.tcflush(terminal, termios.TCIFLUSH)
+            seen = b""
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))

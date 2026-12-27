@@ -1,0 +1,13 @@
+{
+  "title": "Dux Shell",
+  "author": "Dux Labs",
+  "look": "Polished and complete: launcher, control centre and settings for everything, on scrolling windows",
+  "repo": "https://github.com/duxlabs-dev/dux-shell",
+  "wm": "niri",
+  "ready": "d(m|ux|ank).*bar",
+  "hint": "Super+Space opens the launcher, Super+T a terminal, Super+A the control centre, Super+, the settings, Super+Shift+/ the list of keys.",
+  "try": ["super+space", "esc", "super+a", "super+a", "super+t", "super+,", "super+shift+/"],
+  "steps": ["curl -fsSL https://install.duxlabs.dev | sh"],
+  "minutes": 1,
+  "pace": [0, 0, 0, 822, 5372, 6467, 7406, 12528, 17459, 18939]
+}
