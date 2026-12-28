@@ -142,11 +142,10 @@ Contributions of any kind are welcome, a new setup most of all.
 python3 test/look.py NAME      # opens it as a person would, presses its keys, leaves pictures in test/out/
 python3 test/custom.py         # installs a small setup by hand, opens it, gives up, removes it
 python3 test/network.py NAME   # nothing inside reaches 127.0.0.1 or ::1 of your computer
-python3 test/cards.py          # frames a second on each graphics card
-python3 assets/make.py         # remakes the clip and the picture above
+python3 test/feel.py NAME      # how late a key, a click and the pointer show, and frames a second
 ```
 
-Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py`, `custom.py` and `make.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow; `make.py` needs `ffmpeg` too. Nothing shows on your screen.
+Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py`, `custom.py` and `feel.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow. Nothing shows on your screen.
 
 </details>
 
