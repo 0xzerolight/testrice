@@ -14,10 +14,12 @@ Try any Linux rice without touching your own.
 Please leave a ⭐ star if you like testrice - it helps others find it :).
 </p>
 
-![two setups, each opened by one command](assets/still.png)
-
 <p align="center">
 <img src="assets/clip.webp" alt="one terminal, four commands, four desktops opening and closing"><br>
+</p>
+
+<p align="center">
+<a href="https://github.com/agridyne/dotfiles-dt"><img src="assets/stills/dotfiles-dt.webp" width="33.33%" alt="dotfiles-dt by agridyne"></a><a href="https://github.com/Blapples/SekaiPop"><img src="assets/stills/sekaipop.webp" width="33.33%" alt="SekaiPop by Blapples"></a><a href="https://github.com/kalugz/Kova"><img src="assets/stills/kova.webp" width="33.33%" alt="Kova by kalugz"></a>
 </p>
 
 <p align="center">
