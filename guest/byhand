@@ -77,14 +77,10 @@ while :; do
     until read -rp "Which one is it? " n && [[ $n =~ ^[1-9][0-9]?$ ]] && [ "$n" -le ${#found[@]} ]; do :; done
   fi
   IFS='|' read -r wm start names title <<<"${found[n - 1]}"
-  case $wm in # what guest/session needs for it
-    x11) needs="xorg-server xorg-xinit xorg-xwininfo" ;;
-    wayland) needs=wlr-randr ;;
-    *) needs= ;;
-  esac
-  if [ -n "$needs" ] && ! sudo pacman -S --noconfirm --needed $needs; then
+  # What guest/session starts an X11 setup with, and asks what is on its screen.
+  if [ "$wm" = x11 ] && ! sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo; then
     echo
-    echo "$needs could not be installed, which testrice needs to open it. You are back in the machine: exit tries again."
+    echo "The X server could not be installed, which this desktop needs. You are back in the machine: exit tries again."
     echo
     continue
   fi

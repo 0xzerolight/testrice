@@ -16,19 +16,9 @@ there() { # what is on the screen, by name
   case $wm in
     hyprland) HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1) hyprctl layers ;;
     niri) export NIRI_SOCKET=$(ls -t "$XDG_RUNTIME_DIR"/niri.*.sock | head -1); niri msg layers; niri msg outputs ;;
-    wayland) export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | head -1); [ -z "$WAYLAND_DISPLAY" ] || { sized; echo Output; } ;;
+    wayland) export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | head -1); [ -z "$WAYLAND_DISPLAY" ] || echo Output ;;
     x11) DISPLAY=:0 xwininfo -root -tree ;;
   esac 2>/dev/null
-}
-sized() { # the size asked for, while the desktop runs: qemu tells the machine the size its window has just then
-  for _ in {1..10}; do
-    case $(said desktop) in
-      *KDE*) kscreen-doctor "output.Virtual-1.addCustomMode.${size/x/.}.75000.full" "output.Virtual-1.mode.$size@75" ;;
-      *sway*) swaymsg -s "$(ls "$XDG_RUNTIME_DIR"/sway-ipc.* | head -1)" "output Virtual-1 mode --custom $size@75Hz" ;; # which takes wlr-randr's and ignores it
-      *) wlr-randr --output Virtual-1 --custom-mode "$size@75Hz" ;;
-    esac >/dev/null 2>&1 && return
-    sleep 0.5
-  done
 }
 (
   until there | grep -qE "$ready"; do sleep 0.2; done
@@ -73,6 +63,28 @@ exec $(said start)
 END
     exec startx "$XDG_RUNTIME_DIR/xinitrc" -- vt1 ;;
   wayland)
+    # Every one of them takes the size its screen says it is made for. That is the size of qemu's window just then, a small one,
+    # so the screen gets a description of its own, which the kernel reads when the driver starts.
+    sudo python3 - "$size" <<'END'
+import pathlib, sys
+width, height = map(int, sys.argv[1].split("x"))
+line, lines = width + 160, height + 60
+clock = next(c for hz in (75, 60, 50, 30, 10) if (c := line * lines * hz // 10000) < 65536)
+timing = clock.to_bytes(2, "little") + bytes([width & 255, 160, width >> 8 << 4, height & 255, 60, height >> 8 << 4, 48, 32, 3 << 4 | 5, 0, 0, 0, 0, 0, 0, 0x1E])
+# Not marked as preferred, which the driver takes only at the window's size; as the only one there is it is used all the same.
+edid = (b"\0" + b"\xff" * 6 + b"\0\x49\x14" + bytes(6) + b"\0\x24\1\3\x80\0\0\x78\0" + bytes(13) + b"\1" * 16 + timing
+        + (b"\0\0\0\x10" + bytes(14)) * 3 + b"\0")
+file = pathlib.Path("/usr/lib/firmware/edid/testrice.bin")
+file.parent.mkdir(parents=True, exist_ok=True)
+file.write_bytes(edid + bytes([-sum(edid) % 256]))
+pathlib.Path("/sys/module/drm/parameters/edid_firmware").write_text("Virtual-1:edid/testrice.bin")
+driver = pathlib.Path("/sys/bus/virtio/drivers/virtio_gpu")
+card = next(driver.glob("virtio*")).name
+(driver / "unbind").write_text(card)
+(driver / "bind").write_text(card)
+next(pathlib.Path("/sys/class/drm").glob("card*-Virtual-1/status")).write_text("on") # it counts as unplugged until something is drawn
+END
+    udevadm settle
     export XKB_DEFAULT_LAYOUT=$layout XKB_DEFAULT_VARIANT=$variant XDG_CURRENT_DESKTOP=$(said desktop)
     exec bash -lc "exec $(said start)" ;;
 esac

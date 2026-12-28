@@ -64,6 +64,7 @@ testrice runs without root. Where your computer keeps it from starting (an Ubunt
 ```sh
 ./testrice            # lists the setups, which are installed and how much room they take
 ./testrice end-4      # opens one
+./testrice https://github.com/someone/dotfiles   # opens any other, see below
 ```
 
 **The first time** it builds passt, fetches Arch (0.6 GB) and installs the setup the way its author says; then the desktop opens by itself. The table says how long that takes on a fast line. What one setup downloads or compiles is there for the next. From then on a setup is up in ten to fifteen seconds.
@@ -75,8 +76,20 @@ testrice runs without root. Where your computer keeps it from starting (an Ubunt
 | Option | |
 |---|---|
 | `--size 2560x1440` | Another screen size. |
-| `--update` | Installs the setup's newest version, without opening it. |
+| `--update` | Installs the setup's newest version, without opening it. One that is not in the table you install by hand again, on a clean Arch. |
 | `--remove` | Deletes the installed setup. |
+
+### Any other setup
+
+Give its link, `OWNER/REPO` on GitHub, or a folder of your own:
+
+```sh
+./testrice https://github.com/someone/dotfiles
+```
+
+The first time, your terminal becomes a shell inside a plain Arch machine. Follow the author's README there: paste its commands, answer its questions. Then type `exit`, and the desktop opens. From then on the same command opens it directly. `giveup` throws the installation away.
+
+A folder is copied into the machine and never changed: a way to try your own setup on a clean Arch before you publish it.
 
 <details>
 <summary><strong>Disk space and memory</strong></summary>
@@ -90,6 +103,9 @@ While open, a machine may use up to 6 GB of memory and 8 cores.
 ## Limits
 
 - Authors change their setups often, so one that installs today may not install next month; if it fails, it shows the end of the log.
+- A setup for Hyprland needs a `hyprland.lua`. One with only a `hyprland.conf` was written for an older Hyprland, which Arch no longer has.
+- Nobody has checked a setup you bring yourself. It cannot touch your files or the other setups, but it is online and in your network like the rest.
+- On desktops other than Hyprland, niri and those on X11, your keyboard layout may not carry over.
 - What you get is the setup as installed: the author's default wallpaper and colours, not the ones in their screenshots.
 - The screen keeps its size: a larger window gets a border, so start with `--size` for a larger desktop.
 - No sound, no Bluetooth, no battery. The parts of a setup that show those are empty.
@@ -124,12 +140,13 @@ Contributions of any kind are welcome, a new setup most of all.
 
 ```sh
 python3 test/look.py NAME      # opens it as a person would, presses its keys, leaves pictures in test/out/
+python3 test/custom.py         # installs a small setup by hand, opens it, gives up, removes it
 python3 test/network.py NAME   # nothing inside reaches 127.0.0.1 or ::1 of your computer
 python3 test/cards.py          # frames a second on each graphics card
 python3 assets/make.py         # remakes the clip and the picture above
 ```
 
-Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py` and `make.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow; `make.py` needs `ffmpeg` too. Nothing shows on your screen.
+Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py`, `custom.py` and `make.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow; `make.py` needs `ffmpeg` too. Nothing shows on your screen.
 
 </details>
 

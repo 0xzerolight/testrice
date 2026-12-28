@@ -86,7 +86,7 @@ def install(folder, choice):
     number = re.findall(rf"(\d)  .*{choice}", t.text)[-1]
     t.type(number)
     t.until("Keeping it")
-    t.until("is up to date")
+    t.until("is up to date. Open")
     t.end()
 
 
@@ -105,11 +105,11 @@ def sway(folder):
     subprocess.run(["kitty", "@", "--to", f"unix:{desk.tmp}/terminal", "send-text", f"testrice '{folder}' --size 1280x800\\r"], check=True)
     desk.wait(lambda: "The desktop is up" in desk.says(), "Sway to come up", 90)
     time.sleep(3)
-    got = Guest.at(desk.tmp).sh("wlr-randr")
+    got = Guest.at(desk.tmp).sh("swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.* -t get_outputs --raw")
     desk.still(HERE / "out/custom.png")
     desk.close()
     desk.wait(lambda: subprocess.run(["pgrep", "-f", f"^qemu-system.*guest={folder.parent}"], stdout=subprocess.DEVNULL).returncode, "the machine to end")
-    assert re.search(r"1280x800 px.*current", got), got
+    assert re.search(r'"current_mode":\s*{\s*"width":\s*1280,\s*"height":\s*800\b', got), got
 
 
 def xinitrc(folder):
