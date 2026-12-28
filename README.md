@@ -108,6 +108,7 @@ While open, a machine may use up to 6 GB of memory and 8 cores.
 - On desktops other than Hyprland, niri and those on X11, your keyboard layout may not carry over.
 - What you get is the setup as installed: the author's default wallpaper and colours, not the ones in their screenshots.
 - The screen keeps its size: a larger window gets a border, so start with `--size` for a larger desktop.
+- The window shows 60 pictures a second on any screen. With Hyprland and niri the pointer is drawn inside the machine and follows your hand about 30 ms late; on X11 it is your computer's own.
 - No sound, no Bluetooth, no battery. The parts of a setup that show those are empty.
 - The machine is online, like any computer in your network. Some setups look up the weather for where you are.
 - What listens only on your own computer (127.0.0.1 or ::1), such as a development server or a database without a password, cannot be reached from inside. What listens on your computer's address in your network, or on docker's, can, and so can the other machines there. Names are looked up by your computer's own resolver.
@@ -142,11 +143,10 @@ Contributions of any kind are welcome, a new setup most of all.
 python3 test/look.py NAME      # opens it as a person would, presses its keys, leaves pictures in test/out/
 python3 test/custom.py         # installs a small setup by hand, opens it, gives up, removes it
 python3 test/network.py NAME   # nothing inside reaches 127.0.0.1 or ::1 of your computer
-python3 test/cards.py          # frames a second on each graphics card
-python3 assets/make.py         # remakes the clip and the picture above
+python3 test/feel.py NAME      # how late a key, a click and the pointer show, and frames a second
 ```
 
-Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py`, `custom.py` and `make.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow; `make.py` needs `ffmpeg` too. Nothing shows on your screen.
+Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py`, `custom.py` and `feel.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow. Nothing shows on your screen.
 
 </details>
 
