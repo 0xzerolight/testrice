@@ -11,9 +11,10 @@ sed -i -e 's/^#\?ParallelDownloads.*/ParallelDownloads = 8/' -e 's/^DownloadUser
 bash /run/testrice/guest/mirror
 systemctl start pacman-init || true
 pacman -Syu --noconfirm --needed archlinux-keyring
-pacman -S --noconfirm --needed base-devel git mesa hyprland foot qemu-guest-agent noto-fonts pipewire-pulse wireplumber
+pacman -S --noconfirm --needed base-devel git mesa hyprland qemu-guest-agent noto-fonts pipewire-pulse wireplumber
 
 useradd -m -G wheel,video,input rice
+install -d -o rice -g rice ~rice/.config # many an installer copies into it without making it
 echo rice:rice | chpasswd
 echo 'rice ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/rice
 echo 'LANG=en_US.UTF-8' > /etc/locale.conf
