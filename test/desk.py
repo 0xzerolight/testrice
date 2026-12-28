@@ -85,10 +85,9 @@ class FakeInput:
 
 
 class Desk:
-    """Room for the window of a machine, 1600 x 900, with the terminal below it. It closes when the script ends, however that happens."""
+    """Room for the window of a machine, 1600 x 900 unless told otherwise, with the terminal below it. It closes when the script ends, however that happens."""
 
-    def __init__(self, terminal=200, font=20):
-        size = (1600, 900)
+    def __init__(self, terminal=200, font=20, size=(1600, 900)):
         self.size = (size[0] + 40, size[1] + terminal + 60)
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="testrice-desk-"))
         self.running = []
@@ -99,6 +98,7 @@ class Desk:
         programs.mkdir()
         (programs / "testrice").symlink_to(HERE.parent / "testrice")
         rule = "[{n}]\nDescription=r\ntypes=1\nwmclass={cls}\nwmclassmatch=2\nposition={x},{y}\npositionrule=2\n"
+        shutil.copy("/usr/share/color-schemes/BreezeDark.colors", config / "kdeglobals")  # dark window borders
         (config / "kwinrulesrc").write_text(
             "[General]\ncount=2\nrules=1,2\n" + rule.format(n=1, cls="kitty", x=20, y=size[1] + 50) + "noborder=true\nnoborderrule=2\n"
             f"size={size[0]},{terminal}\nsizerule=2\n" + rule.format(n=2, cls="qemu", x=20, y=8))
@@ -132,7 +132,7 @@ class Desk:
                 sys.exit(f"gave up waiting for {what}")
             time.sleep(0.05)
 
-    def shot(self, x=0, y=0, width=None, height=None):
+    def shot(self, x=0, y=0, width=None, height=None, pointer=True):
         """The picture of the desk, or of a part of it: a small one takes a third of a millisecond."""
         r, wr = os.pipe()
         chunks = []
@@ -145,7 +145,7 @@ class Desk:
         t.start()
         try:
             info = self.shooter.CaptureArea(x, y, dbus.UInt32(width or self.size[0]), dbus.UInt32(height or self.size[1]),
-                                            dbus.Dictionary({"include-cursor": True}, signature="sv"), dbus.types.UnixFd(wr))
+                                            dbus.Dictionary({"include-cursor": pointer}, signature="sv"), dbus.types.UnixFd(wr))
         finally:
             os.close(wr)
         t.join()
