@@ -52,7 +52,7 @@ class Terminal:
 
     def run(self, line):
         """A command in the machine's shell, until it is through."""
-        self.type(line + "; echo THR''OUGH")
+        self.type(f"{line}; echo THR''OUGH".removeprefix("; "))
         self.until("THROUGH")
 
     def end(self):
@@ -78,6 +78,12 @@ def install(folder, choice):
     t.until(r"\$ ")
     t.type("sudo reboot")
     t.until("No restart needed")
+    t.run("")  # nothing of it is left in the line
+    t.type("seq -f 'line %g.' 20000; echo THR''OUGH")
+    time.sleep(3)  # a terminal that is busy, while the machine talks on
+    t.until("THROUGH")
+    lost = 20000 - len(set(re.findall(r"line \d+\.\r", t.text)))
+    assert not lost, f"{lost} of 20000 lines did not reach the terminal"
     t.run("test -d ~/.config && ls /dev/dri/renderD128 && echo FOU''ND")
     assert "FOUND" in t.text, "no ~/.config or no graphics card while installing"
     t.run("stty -opost; printf 'ab\\ncd'; stty opost")

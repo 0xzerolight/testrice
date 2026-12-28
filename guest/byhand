@@ -37,12 +37,12 @@ DefaultDependencies=no
 StopWhenUnneeded=yes
 Wants=no-restart.service
 END
+# Not StandardOutput=tty: systemd then asks the terminal what it is, and the answer lands in the shell as if typed.
 sudo tee /run/systemd/system/no-restart.service >/dev/null <<'END'
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/echo "No restart needed here. When it is installed, type exit."
-StandardOutput=tty
-TTYPath=/dev/hvc0
+StandardOutput=file:/dev/hvc0
 END
 sudo tee /run/polkit-1/rules.d/testrice.rules >/dev/null <<'END'
 polkit.addRule(function(action) { if (action.id.startsWith("org.freedesktop.login1.reboot")) return "yes" })
