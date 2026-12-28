@@ -18,7 +18,6 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 
 <p align="center">
 <img src="assets/clip.webp" alt="one terminal, four commands, four desktops opening and closing"><br>
-<a href="assets/clip.mp4">Full size</a>
 </p>
 
 <p align="center">
