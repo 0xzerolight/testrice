@@ -1,6 +1,6 @@
 # Setups
 
-Open any of these with `./testrice NAME`. Times are for the first install; after that, a setup opens in ten to fifteen seconds.
+Open any of these with `testrice NAME`. Times are for the first install; after that, a setup opens in ten to fifteen seconds.
 
 ## caelestia
 

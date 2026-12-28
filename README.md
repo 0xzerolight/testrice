@@ -27,56 +27,43 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 
 ## Installation
 
+```sh
+curl -fsSL https://raw.githubusercontent.com/0xzerolight/testrice/main/install.sh | bash
+```
+
+On Ubuntu and Arch this also installs the packages testrice needs. Elsewhere it names them.
+
 ### Requirements
 
 - x86-64 Linux
 - Virtualization on (`/dev/kvm`)
 - 25 GB of free disk space
 - 6 GB of free memory
-- These packages:
-
-**Ubuntu**
-
-```sh
-sudo apt install git python3 qemu-system-x86 qemu-system-gui qemu-system-modules-opengl qemu-utils curl make gcc
-```
-
-**Arch**
-
-```sh
-sudo pacman -S --needed git python qemu-desktop curl make gcc
-```
-
-### Install
-
-```sh
-git clone https://github.com/0xzerolight/testrice.git
-cd testrice
-./testrice end-4
-```
 
 ## Usage
 
 ```sh
-./testrice                          # list the setups
-./testrice end-4                    # open one, installing it the first time
-./testrice end-4 --size 1600x900    # open it in a window instead of full screen
-./testrice end-4 --update           # install its newest version
-./testrice end-4 --remove           # delete it
+testrice                          # list the setups
+testrice end-4                    # open one, installing it the first time
+testrice end-4 --size 1600x900    # open it in a window instead of full screen
+testrice end-4 --update           # install its newest version
+testrice end-4 --remove           # delete it
+testrice --update                 # update testrice itself
+testrice --remove                 # delete testrice and all its setups
 ```
 
 ### Any other setup
 
 ```sh
-./testrice https://github.com/someone/dotfiles   # from a link
-./testrice ~/dotfiles                            # from a folder
+testrice https://github.com/someone/dotfiles   # from a link
+testrice ~/dotfiles                            # from a folder
 ```
 
 The first time, you get a shell in a clean Arch machine. Install the setup there as its README says, then type `exit` to open the desktop.
 
 ## Contributing
 
-Contributions of any kind are welcome, a new setup most of all.
+Contributions of any kind are welcome, a new setup most of all. In a clone, run `./testrice`.
 
 Bug reports and feature requests -> [Issues](https://github.com/0xzerolight/testrice/issues).
 

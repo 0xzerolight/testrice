@@ -6,6 +6,8 @@ SELF = pathlib.Path(__file__).resolve()
 HERE = SELF.parent
 CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
 ME = "testrice" if os.path.realpath(shutil.which("testrice") or "") == str(SELF) else os.path.join(".", sys.argv[0]) if "/" not in sys.argv[0] else sys.argv[0]  # as it is typed here
+APP = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local/share") / "testrice"  # where install.sh puts it
+INSTALLER = "https://raw.githubusercontent.com/0xzerolight/testrice/main/install.sh"
 ISSUES = "https://github.com/0xzerolight/testrice/issues"
 OFFICIAL = "https://geo.mirror.pkgbuild.com"
 MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kernel.org/archlinux", "https://mirrors.xtom.de/archlinux",
@@ -74,23 +76,34 @@ def ask(*command):
         return ""
 
 
-def check(window, installing):
-    """What this computer lacks, all of it at once and before anything is fetched."""
-    lacks = []
-    if sys.version_info < (3, 11):
-        lacks.append(f"Python 3.11+ needed, this is {sys.version.split()[0]}.")
-    if os.uname().machine != "x86_64":
-        lacks.append(f"x86-64 only, this is {os.uname().machine}.")
+def absent(window):
+    """The programs, and the parts of qemu, that are not installed."""
     missing = [t for t in ("qemu-system-x86_64", "qemu-img", "curl", *(() if (CACHE / PASST).exists() else ("make", "cc"))) if not shutil.which(t)]
     if window and "qemu-system-x86_64" not in missing:
         if "gtk" not in ask("qemu-system-x86_64", "-display", "help").split():
             missing.append("qemu's GTK window")
         if "virtio-gpu-gl-pci" not in ask("qemu-system-x86_64", "-device", "help"):
             missing.append("qemu's OpenGL part")
+    return missing
+
+
+def check(window, installing, may_install=False):
+    """What this computer lacks, all of it at once and before anything is fetched."""
+    lacks = []
+    if sys.version_info < (3, 11):
+        lacks.append(f"Python 3.11+ needed, this is {sys.version.split()[0]}.")
+    if os.uname().machine != "x86_64":
+        lacks.append(f"x86-64 only, this is {os.uname().machine}.")
+    missing = absent(window)
+    how = ("sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-system-modules-opengl qemu-utils curl make gcc" if shutil.which("apt") else
+           "sudo pacman -S --needed qemu-desktop curl make gcc" if shutil.which("pacman") else "")
+    if may_install and missing and how and not lacks:
+        print(f"Installing the packages it needs:\n    {how}", flush=True)
+        subprocess.run(how, shell=True)
+        missing = absent(window)
     if missing:
-        how = ("sudo apt install qemu-system-x86 qemu-system-gui qemu-system-modules-opengl qemu-utils curl make gcc" if shutil.which("apt") else
-               "sudo pacman -S --needed qemu-desktop curl make gcc" if shutil.which("pacman") else "")
-        lacks.append(f"Missing: {', '.join(missing)}." + (f" Install:\n      {how}" if how else ""))
+        lacks.append(f"Missing: {', '.join(missing)}." + (f" Install:\n      {how}" if how else "")
+                     + ("\n    If pacman gets a 404, its list is old: sudo pacman -Syu, then again." if "pacman" in how else ""))
     if not os.path.exists("/dev/kvm"):
         lacks.append("No /dev/kvm: turn on virtualization in the BIOS.")
     elif not os.access("/dev/kvm", os.R_OK | os.W_OK):
@@ -438,12 +451,17 @@ def listing():
         print(f"{gigabytes(*CACHE.rglob('*'))} in {CACHE}. {ME} NAME --remove to delete.")
 
 
+def running(disk):
+    """Whether a machine runs on a disk whose path starts like this."""
+    return subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64 .*file={re.escape(disk)}"], stdout=subprocess.DEVNULL).returncode == 0
+
+
 def remove(name):
     image = image_of(name)
     files = [f for f in (image, image.with_suffix(".part"), image.with_suffix(".log")) if f.exists()]  # .part: of an installation that was killed
     if not files:
         die(f"{name} is not installed.")
-    if subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64 .*file={re.escape(str(image))},"], stdout=subprocess.DEVNULL).returncode == 0:
+    if running(f"{image},"):
         die(f"{name} is open. Close it first.")
     with alone(image.stem[5:], f"{name} is being installed. Stop that first."):
         size = gigabytes(*files)
@@ -452,18 +470,58 @@ def remove(name):
     print(f"Removed {RICES[name]['title']}, {size} freed.")
 
 
+def installed():
+    if HERE != APP.resolve():
+        die(f"{HERE} was not put there by the installer, so it is yours to update (git pull) or delete.")
+
+
+def update_testrice():
+    installed()
+    os.execvp("bash", ["bash", "-c", fetched(INSTALLER, "testrice").decode()])
+
+
+def remove_testrice():
+    installed()
+    if running(f"{CACHE}/"):
+        die("a setup is open or being installed. Close it first.")
+    if not sys.stdin.isatty():
+        die("this asks first: run it in a terminal.")
+    size = gigabytes(*CACHE.rglob("*"))
+    if input(f"Delete testrice and all its setups, {size}? [y/N] ").strip().lower() not in ("y", "yes"):
+        return print("Nothing deleted.")
+    if CACHE.exists():
+        shutil.rmtree(CACHE.resolve())  # it may be a link to a larger disk
+    if CACHE.is_symlink():
+        CACHE.unlink()
+    link = pathlib.Path.home() / ".local/bin/testrice"
+    if link.resolve() == SELF:
+        link.unlink()
+    shutil.rmtree(HERE)
+    print(f"Removed testrice, {size} freed.")
+
+
 def main():
     p = argparse.ArgumentParser(prog=ME, description="Open someone else's Linux desktop in a throwaway window.",
                                 epilog="Without SETUP it lists them.")
     p.add_argument("rice", nargs="?", metavar="SETUP", help="a name from the list, a link, OWNER/REPO or a folder")
     p.add_argument("--size", metavar="WIDTHxHEIGHT", help="a window of this size instead of full screen")
     one = p.add_mutually_exclusive_group()
-    one.add_argument("--update", action="store_true", help="install its newest version")
-    one.add_argument("--remove", action="store_true", help="delete it")
+    one.add_argument("--update", action="store_true", help="install its newest version; without SETUP, testrice's own")
+    one.add_argument("--remove", action="store_true", help="delete it; without SETUP, testrice and all of them")
     # For the tests: no window. The value, if any, is the graphics card to draw on.
     p.add_argument("--headless", nargs="?", const="", help=argparse.SUPPRESS)
+    # For install.sh: gets what testrice needs from the system.
+    p.add_argument("--setup", action="store_true", help=argparse.SUPPRESS)
     args = p.parse_args()
+    if args.setup:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        check(True, not (CACHE / "base.qcow2").exists(), may_install=True)
+        return ready_passt()
     if not args.rice:
+        if args.update:
+            return update_testrice()
+        if args.remove:
+            return remove_testrice()
         if len(sys.argv) > 1:
             die(f"which setup? For example:  {ME} {next(iter(RICES))} {' '.join(sys.argv[1:])}")
         return listing()

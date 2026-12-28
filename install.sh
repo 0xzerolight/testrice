@@ -1,0 +1,58 @@
+#!/bin/bash
+# Installs testrice, or its newest version over an older one:
+#     curl -fsSL https://raw.githubusercontent.com/0xzerolight/testrice/main/install.sh | bash
+set -euo pipefail
+
+say() { printf '%s\n' "$*"; }
+die() { say "testrice: $*" >&2; exit 1; }
+
+# In a function, so that nothing runs before all of it has arrived.
+main() {
+  local app=${XDG_DATA_HOME:-$HOME/.local/share}/testrice bin=$HOME/.local/bin next="testrice end-4" file line terminal=/dev/null
+  [ "$(id -u)" != 0 ] || die "run this as yourself, without sudo. It asks for your password when it needs it."
+  # A machine that is installing a setup reads it from this folder.
+  ! pgrep -f "^qemu-system-x86_64 .*path=$app,mount_tag=testrice," >/dev/null || die "a setup is being installed. Let that finish first."
+  # Piped into bash, this script is its own input: questions go to the terminal.
+  if { : </dev/tty; } 2>/dev/null; then terminal=/dev/tty; fi
+
+  say "Fetching testrice."
+  rm -rf "$app.new"
+  mkdir -p "$app.new" "$bin"
+  trap 'rm -rf "'"$app"'.new"' EXIT
+  curl -fsSL --retry 5 https://github.com/0xzerolight/testrice/archive/refs/heads/main.tar.gz |
+    tar xz -C "$app.new" --strip-components=1 testrice-main/{testrice,guest,rices,LICENSE} || die "could not fetch testrice. Are you online?"
+  rm -rf "$app"
+  mv "$app.new" "$app"
+  ln -sfn "$app/testrice" "$bin/testrice"
+
+  if [[ :$PATH: != *:$bin:* ]]; then
+    line='export PATH="$PATH:$HOME/.local/bin"  # for testrice'
+    case ${SHELL##*/} in
+      bash) file=$HOME/.bashrc ;;
+      zsh) file=${ZDOTDIR:-$HOME}/.zshrc ;;
+      fish) file=${XDG_CONFIG_HOME:-$HOME/.config}/fish/config.fish line='fish_add_path --append --path ~/.local/bin  # for testrice' ;;
+      *) file= ;;
+    esac
+    if [ -z "$file" ]; then
+      next="$bin/testrice end-4"
+    else
+      next="testrice end-4   (in a new terminal)"
+      if ! grep -qsxF "$line" "$file"; then
+        mkdir -p "${file%/*}"
+        printf '\n%s\n' "$line" >>"$file"
+        say "Added ~/.local/bin to your PATH, in $file."
+      fi
+    fi
+  fi
+
+  if ! command -v python3 >/dev/null; then
+    if command -v apt >/dev/null; then sudo apt install python3 <$terminal
+    elif command -v pacman >/dev/null; then sudo pacman -S --needed python <$terminal
+    fi || true
+    command -v python3 >/dev/null || die "Python 3.11+ is missing. Install it, then run this again."
+  fi
+  "$app/testrice" --setup <$terminal
+  say "testrice is installed. Open a desktop:  $next"
+}
+
+main
