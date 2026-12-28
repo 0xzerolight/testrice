@@ -128,11 +128,6 @@ def network():
                               "--dns-forward", "10.0.2.3"], pass_fds=[theirs.fileno()], stdin=subprocess.DEVNULL, capture_output=True, text=True)
     if got.returncode:
         ours.close()
-        ban = pathlib.Path("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
-        if ban.exists() and ban.read_text().strip() == "1":
-            die("Ubuntu blocks passt, the machine's network. Allow it once:\n\n"
-                rf"    printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile testrice {CACHE}/passt-* flags=(unconfined) {{ userns, }}\n' | sudo tee /etc/apparmor.d/testrice"
-                f"\n    sudo apparmor_parser -r /etc/apparmor.d/testrice\n\nStill failing? {ISSUES}")
         die("passt did not start:\n" + got.stderr)
     return ours
 
