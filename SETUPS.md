@@ -1,0 +1,63 @@
+# Setups
+
+Open any of these with `./testrice NAME`. Times are for the first install; after that, a setup opens in ten to fifteen seconds.
+
+## caelestia
+
+![caelestia](assets/setups/caelestia.webp)
+
+[Caelestia](https://github.com/caelestia-dots/caelestia) by soramane and the Caelestia contributors · Hyprland · 15 min · 3.4 GB
+
+## dux
+
+![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
+
+[Dux Shell](https://github.com/duxlabs-dev/dux-shell) by Dux Labs · niri · 1 min · 0.5 GB
+
+## end-4
+
+![end-4](https://github.com/user-attachments/assets/5d4e7d07-d0b4-4406-a4c9-ed7ba90e3fe4)
+
+[illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 · Hyprland · 10 min · 4.5 GB
+
+## gh0stzk
+
+![gh0stzk](https://github.com/user-attachments/assets/f7d1c404-c2e8-43c0-ad5e-6b052e3918c3)
+
+[gh0stzk's dotfiles](https://github.com/gh0stzk/dotfiles) by gh0stzk · bspwm · 5 min · 2.0 GB
+
+## hyde
+
+![hyde](https://raw.githubusercontent.com/HyDE-Project/HyDE/master/Source/assets/rofi_style_1.png)
+
+[HyDE](https://github.com/HyDE-Project/HyDE) by the HyDE Project · Hyprland · 13 min · 4.4 GB
+
+## ml4w
+
+![ml4w](https://ml4w.com/os/screen-2171.jpg)
+
+[ML4W OS](https://github.com/mylinuxforwork/dotfiles) by Stephan Raabe · Hyprland · 3 min · 2.4 GB
+
+## noctalia
+
+![noctalia](assets/setups/noctalia.webp)
+
+[Noctalia](https://github.com/noctalia-dev/noctalia) by the Noctalia team · niri · 1 min · 0.6 GB
+
+## nscde
+
+![nscde](https://raw.githubusercontent.com/NsCDE/NsCDE/master/NsCDE.png)
+
+[NsCDE](https://github.com/NsCDE/NsCDE) by Hegel3DReloaded · FVWM, X11 · 3 min · 0.5 GB
+
+## serpantinum
+
+![serpantinum](https://raw.githubusercontent.com/ilyamiro/serpantinum/master/docs/assets/previews/preview_1.png)
+
+[Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro · Hyprland · 4 min · 2.3 GB
+
+## yami
+
+![yami](https://raw.githubusercontent.com/Trendorin/yami/main/.github/assets/desktop-en.webp)
+
+[Yami](https://github.com/Trendorin/yami) by Trendorin · niri · 2 min · 2.0 GB
