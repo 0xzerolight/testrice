@@ -18,9 +18,13 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 <img src="assets/clip.webp" alt="one terminal, four commands, four desktops opening and closing"><br>
 </p>
 
-<p align="center">
-<a href="https://github.com/agridyne/dotfiles-dt"><img src="assets/stills/dotfiles-dt.webp" width="33.33%" alt="dotfiles-dt by agridyne"></a><a href="https://github.com/Blapples/SekaiPop"><img src="assets/stills/sekaipop.webp" width="33.33%" alt="SekaiPop by Blapples"></a><a href="https://github.com/kalugz/Kova"><img src="assets/stills/kova.webp" width="33.33%" alt="Kova by kalugz"></a>
-</p>
+<table>
+<tr>
+<td align="center" width="33.33%"><a href="https://github.com/agridyne/dotfiles-dt"><img src="assets/stills/dotfiles-dt.webp" alt="dotfiles-dt by agridyne"></a><br><sub><a href="https://github.com/agridyne/dotfiles-dt">dotfiles-dt</a></sub></td>
+<td align="center" width="33.33%"><a href="https://github.com/Blapples/SekaiPop"><img src="assets/stills/sekaipop.webp" alt="SekaiPop by Blapples"></a><br><sub><a href="https://github.com/Blapples/SekaiPop">SekaiPop</a></sub></td>
+<td align="center" width="33.33%"><a href="https://github.com/kalugz/Kova"><img src="assets/stills/kova.webp" alt="Kova by kalugz"></a><br><sub><a href="https://github.com/kalugz/Kova">Kova</a></sub></td>
+</tr>
+</table>
 
 <p align="center">
 <strong><a href="SETUPS.md">All setups</a></strong>
