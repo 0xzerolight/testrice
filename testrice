@@ -14,7 +14,7 @@ MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kern
            "https://mirrors.dotsrc.org/archlinux", "https://mirror.leaseweb.net/archlinux", "https://mirrors.mit.edu/archlinux",
            "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
 PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
-NEEDED, ALLOWED = {"title", "author", "look", "repo", "steps", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes"}
+NEEDED, ALLOWED = {"title", "author", "look", "repo", "steps", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
 
 
 def die(text):
@@ -32,6 +32,8 @@ def setups():
         wrong = [f'"{k}" is missing' for k in sorted(NEEDED - rice.keys())] + [f'"{k}" is not a field' for k in sorted(rice.keys() - NEEDED - ALLOWED)]
         if "settings" not in rice and kind(rice) == "hyprland":
             wrong.append('"settings" is missing (Hyprland needs it)')
+        if "session" in rice and (rice["session"] != "wayland" or "start" not in rice):
+            wrong.append('"session" is "wayland" or left out, and needs "start"')
         if wrong:
             die(f"{file.relative_to(HERE)}: {'; '.join(wrong)}.")
         found[file.parent.name] = rice
@@ -39,9 +41,10 @@ def setups():
 
 
 def kind(rice):
-    """What starts the desktop and says what is on its screen: Hyprland, niri, or X11 for every other window manager."""
+    """What starts the desktop and says what is on its screen: Hyprland, niri, any other Wayland desktop where the setup
+    says "session": "wayland" and what starts it, or X11 for every other window manager."""
     wm = rice.get("wm", "").lower()
-    return wm if wm in ("hyprland", "niri") else "x11"
+    return wm if wm in ("hyprland", "niri") else rice.get("session", "x11")
 
 
 def image_of(name):
