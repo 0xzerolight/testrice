@@ -37,16 +37,17 @@ Larger: <a href="assets/clip.mp4">clip.mp4</a>. Waiting for a desktop to start p
 | `serpantinum` | Dark and animated: a wallpaper carousel, a music player and a calendar that drop in at a key | [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro | Hyprland | 4 min | 2.3 GB |
 | `yami` | Pixel art: every edge, letter and icon drawn in whole pixels | [Yami](https://github.com/Trendorin/yami) by Trendorin | niri | 3 min | 2.2 GB |
 
-Every setup is its author's work, installed by the author's own installer. When you close one, testrice prints the author's steps for installing it for real.
+Every setup is its author's work, installed the way its author says. When you close one, testrice prints the author's steps for installing it for real.
 
 ## Installation
 
 ### Requirements
 
-- Linux with `/dev/kvm`
-- qemu with its GTK window (`qemu-system-x86`, `qemu-system-gui` and `qemu-system-modules-opengl` on Ubuntu)
-- `curl`, `make`, a C compiler and Python 3.11 or newer
-- 25 GB of free disk space
+- An x86-64 Linux computer with virtualization on (`/dev/kvm`)
+- 25 GB of free disk space and 6 GB of free memory
+- qemu with its GTK window, `curl`, `make`, a C compiler and Python 3.11 or newer:
+  - Ubuntu: `sudo apt install qemu-system-x86 qemu-system-gui qemu-system-modules-opengl qemu-utils curl make gcc`
+  - Arch: `sudo pacman -S --needed qemu-desktop curl make gcc`
 
 ```sh
 git clone https://github.com/0xzerolight/testrice.git
@@ -54,49 +55,33 @@ cd testrice
 ./testrice end-4
 ```
 
-To have the command everywhere: `ln -s "$PWD/testrice" ~/.local/bin/`.
+If something is missing, it says what, before it fetches anything. To have the command everywhere: `ln -s "$PWD/testrice" ~/.local/bin/`.
 
-No root is needed, except on an Ubuntu that keeps its default ban on user namespaces.
-
-<details>
-<summary><strong>Ubuntu: letting passt start</strong></summary>
-
-[passt](https://passt.top) joins the machine to the network and locks itself into a user namespace, which Ubuntu bans by default. If testrice says that passt did not start, allow it once:
-
-```sh
-printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile testrice @{HOME}/.cache/testrice/passt-* flags=(unconfined) { userns, }\n' | sudo tee /etc/apparmor.d/testrice
-sudo apparmor_parser -r /etc/apparmor.d/testrice
-```
-
-This profile is not yet confirmed on a stock Ubuntu; please open an issue if it does not help.
-
-</details>
+testrice runs without root. Where your computer keeps it from starting (an Ubuntu with its ban on user namespaces, a user outside the `kvm` group), it prints the one command that allows it. The one for Ubuntu is not yet confirmed on a stock Ubuntu; please open an issue if it does not help.
 
 ## Usage
 
 ```sh
-testrice            # lists the setups, which are installed and how much room they take
-testrice end-4      # opens one
+./testrice            # lists the setups, which are installed and how much room they take
+./testrice end-4      # opens one
 ```
 
-**The first time** it fetches and builds passt, fetches Arch (0.6 GB) and lets the author's own installer run inside the machine. The table says how long that takes on a fast line. What one setup downloads or compiles is there for the next. From then on a setup is up in about ten seconds.
+**The first time** it builds passt, fetches Arch (0.6 GB) and installs the setup the way its author says; then the desktop opens by itself. The table says how long that takes on a fast line. What one setup downloads or compiles is there for the next. From then on a setup is up in about fifteen seconds.
 
-**You then see** a small window, then the desktop, 1600 x 900. The terminal says when it is up and which keys to try. While the mouse is over the window your keys go to it, Super and Alt+Tab included; move the mouse out and they are yours again. Every start is the first one, so a setup that greets you greets you each time.
+**You then see** a small window, then the desktop, 1600 x 900. The terminal says which keys to try and when it is up. While the mouse is over the window your keys go to it, Super and Alt+Tab included; move the mouse out and they are yours again. Every start is the first one, so a setup that greets you greets you each time.
 
 **To stop**, close the window, log out inside it, or press Ctrl+C in the terminal. Everything done inside is gone.
 
 | Option | |
 |---|---|
 | `--size 2560x1440` | Another screen size. |
-| `--keyboard de`, `--keyboard us:dvorak` | Instead of your own layout, which it reads from your desktop. |
-| `--install` | Installs the setup without opening it. |
-| `--rebuild` | Installs the setup again from its newest version. |
+| `--update` | Installs the setup's newest version, without opening it. |
 | `--remove` | Deletes the installed setup. |
 
 <details>
 <summary><strong>Disk space and memory</strong></summary>
 
-Everything is in `~/.cache/testrice/`. Downloaded and compiled packages are in `pkg/` there, which can go. To start over or to be rid of it, delete the folder. It wants 25 GB free before it installs a setup.
+Everything is in `~/.cache/testrice/`; the list says how much that is and how to remove it. Downloaded and compiled packages are in `pkg/` there, which can go at any time.
 
 While open, a machine may use up to 6 GB of memory and 8 cores.
 
@@ -104,7 +89,7 @@ While open, a machine may use up to 6 GB of memory and 8 cores.
 
 ## Limits
 
-- Authors change their setups often, so one that installs today may not install next month; if it fails, it says so and names the log.
+- Authors change their setups often, so one that installs today may not install next month; if it fails, it shows the end of the log.
 - What you get is the setup as installed: the author's default wallpaper and colours, not the ones in their screenshots.
 - The screen keeps its size: a larger window gets a border, so start with `--size` for a larger desktop.
 - No sound, no Bluetooth, no battery. The parts of a setup that show those are empty.
@@ -119,15 +104,18 @@ Contributions of any kind are welcome, a new setup most of all.
 <details>
 <summary><strong>Adding a setup</strong></summary>
 
-Copy a folder in `rices/`. `install.sh` holds the author's steps, run as an ordinary user with sudo on a plain Arch with Hyprland. `rice.json` holds:
-
-- `title`, `author`, `look`, `repo`, `steps`: the credit, a line for the list, and the author's own steps to print.
-- `wm`: `hyprland`, `niri`, or anything else for X11.
-- `start`: the command that starts it, for X11 and for a Hyprland setup that wants another than `start-hyprland`.
-- `ready`: what is on the screen once the desktop is there, by name (`hyprctl layers`, `niri msg layers` or `xwininfo -root -tree`).
-- `settings`, for Hyprland: the file where the author wants a user's own settings. Keyboard layout and screen size are added to it in Hyprland's Lua form.
-- `hint` and `try`: the keys to tell people, and those `test/look.py` presses (`hold X Y` holds the mouse button there).
-- `minutes` and `pace`: how long it took, for the progress bar; after an install `pace` is in `~/.cache/testrice/rice-NAME.pace`.
+1. Copy a folder in `rices/`. `install.sh` holds the author's steps. They run as an ordinary user with sudo and `yay`, on a plain Arch with Hyprland, or with the X server for a setup on X11. Nobody is at the keyboard: give the installer its answers, as the others do, or press the keys of a full-screen menu with `guest/press`. The first command that fails ends it.
+2. Fill in `rice.json`; testrice says which field is missing or misspelt.
+   - `title`, `author`, `repo`, `steps`: the credit and the author's own steps, printed on closing. `look`: a line for the list.
+   - `wm`: the window manager as it is written: `Hyprland`, `niri`, or any on X11.
+   - `ready`: what is on the screen once the desktop is there, by name: a pattern for what `hyprctl layers`, `niri msg layers` or `xwininfo -root -tree` print.
+   - `hint`: the keys to tell people.
+   - `settings`, on Hyprland: the file where the author wants a user's own settings. Keyboard layout and screen size are added to it in Hyprland's Lua form.
+   - `start`, where needed: the command that starts it, if that is not `start-hyprland` or, on X11, the window manager's name in small letters.
+   - `try`, if any: the keys `test/look.py` presses (`hold X Y` holds the mouse button there).
+   - `minutes`: how long the first install took, which it says when it is done.
+3. `./testrice NAME` installs and opens it. `rice.json` is read at every start; after a change to `install.sh`, `./testrice NAME --update` installs again. An install that fails shows the end of its log, `~/.cache/testrice/rice-NAME.log`.
+4. Add its row to the table above, with the minutes and the size of that install, and one to the number in the badge.
 
 </details>
 
@@ -141,7 +129,7 @@ python3 test/cards.py          # frames a second on each graphics card
 python3 assets/make.py         # remakes the clip and the picture above
 ```
 
-`look.py` and `make.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow; `make.py` needs `ffmpeg` too. Nothing shows on your screen.
+Each installs a setup that is not installed yet. `look.py` fails when a desktop does not come up or something is left behind; whether a desktop looks right, only its pictures say. `look.py` and `make.py` work on a desktop nobody sees and need `kwin_wayland`, `kitty` and Python with dbus, numpy and pillow; `make.py` needs `ffmpeg` too. Nothing shows on your screen.
 
 </details>
 
