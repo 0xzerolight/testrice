@@ -17,8 +17,8 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 ![two setups, each opened by one command](assets/still.png)
 
 <p align="center">
-<img src="assets/clip.gif" alt="one terminal, two commands, two desktops opening and closing"><br>
-<a href="assets/clip.mp4">Full size</a>. Startup is sped up 8x; the terminal shows the real seconds.
+<img src="assets/clip.webp" alt="one terminal, four commands, four desktops opening and closing"><br>
+<a href="assets/clip.mp4">Full size</a>. Startup is sped up; the number in the corner says how much.
 </p>
 
 <p align="center">
