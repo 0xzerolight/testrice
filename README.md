@@ -109,7 +109,7 @@ While open, a machine may use up to 6 GB of memory and 8 cores.
 - What you get is the setup as installed: the author's default wallpaper and colours, not the ones in their screenshots.
 - The screen keeps its size: a larger window gets a border, so start with `--size` for a larger desktop.
 - The window shows 60 pictures a second on any screen. With Hyprland and niri the pointer is drawn inside the machine and follows your hand about 30 ms late; on X11 it is your computer's own.
-- No sound, no Bluetooth, no battery. The parts of a setup that show those are empty.
+- No microphone, no Bluetooth, no battery. The parts of a setup that show those are empty.
 - The machine is online, like any computer in your network. Some setups look up the weather for where you are.
 - What listens only on your own computer (127.0.0.1 or ::1), such as a development server or a database without a password, cannot be reached from inside. What listens on your computer's address in your network, or on docker's, can, and so can the other machines there. Names are looked up by your computer's own resolver.
 - Tested on KDE Plasma (Wayland) with NVIDIA and AMD graphics. Other desktops are untested. Your keyboard layout is read from KDE or GNOME, elsewhere from `localectl`.
