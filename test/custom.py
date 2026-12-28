@@ -6,7 +6,7 @@ a ~/.xinitrc.
 
 At the same time it gives up once, and installs and opens each of the two. It fails when a desktop does not come up or has another size than
 asked for, when the machine could write to the host, or when something is left behind."""
-import os, pathlib, pty, re, select, struct, subprocess, sys, tempfile, termios, time, fcntl
+import os, pathlib, pty, re, select, struct, subprocess, sys, tempfile, termios, time, fcntl, urllib.parse
 
 sys.dont_write_bytecode = True
 from desk import Desk
@@ -133,6 +133,7 @@ def one(part):
         assert not (folder / "planted").exists(), "the machine wrote to the folder"
         if part != giveup:
             subprocess.run([RUN, str(folder), "--remove"], check=True)
+        (CACHE / f"{urllib.parse.quote(str(folder), safe='')}.lock").unlink()  # its name never comes again
 
 
 if __name__ == "__main__":
@@ -143,7 +144,6 @@ if __name__ == "__main__":
     running = [(p.__name__, subprocess.Popen([sys.executable, __file__, p.__name__])) for p in PARTS]
     failed = [name for name, part in running if part.wait()]
     left = [sorted(set(now) - set(then)) for now, then in zip(there(), was)]
-    left[1] = [f for f in left[1] if not f.endswith(".lock")]
     planted, changed = (CACHE / "pkg/planted").exists(), mine() != before
     print(f"left behind: {left[0]} machines, {left[1]} files; own configuration {'CHANGED' if changed else 'untouched'}"
           + "; the machine wrote to the package cache" * planted + (f"; FAILED: {', '.join(failed)}" if failed else "; PASSED" if not (any(left) or planted or changed) else ""))
