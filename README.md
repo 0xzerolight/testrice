@@ -62,9 +62,10 @@ testrice --remove                 # delete testrice and all its setups
 ```sh
 testrice https://github.com/someone/dotfiles   # from a link
 testrice ~/dotfiles                            # from a folder
-```
 
-The first time, you get a shell in a clean Arch machine. Install the setup there as its README says, then type `exit` to open the desktop.
+# The first time, you get a shell in a clean Arch machine.
+# Install the setup there as its README says, then type exit to open the desktop.
+```
 
 ## Contributing
 
