@@ -4,7 +4,8 @@
 # A session begun by a service keeps the right to set wake alarms, which a login drops; bubblewrap then refuses to run,
 # and with it everything that loads pictures through it.
 [ "${1:-}" = plain ] || exec setpriv --inh-caps=-all --ambient-caps=-all "$0" plain
-said() { sudo cat "/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/$1/raw" 2>/dev/null; }
+# From the host, or where guest/byhand left it.
+said() { sudo cat "/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/$1/raw" 2>/dev/null || sudo cat "/etc/testrice/$1" 2>/dev/null; }
 wm=$(said wm) ready=$(said ready) layout=$(said layout) variant=$(said variant) size=$(said size)
 export XDG_SESSION_TYPE=$([ "$wm" = x11 ] && echo x11 || echo wayland)
 
@@ -14,9 +15,20 @@ sudo localectl --no-convert set-x11-keymap "$layout" "" "$variant"
 there() { # what is on the screen, by name
   case $wm in
     hyprland) HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1) hyprctl layers ;;
-    niri) NIRI_SOCKET=$(ls -t "$XDG_RUNTIME_DIR"/niri.*.sock | head -1) niri msg layers ;;
+    niri) export NIRI_SOCKET=$(ls -t "$XDG_RUNTIME_DIR"/niri.*.sock | head -1); niri msg layers; niri msg outputs ;;
+    wayland) export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | head -1); [ -z "$WAYLAND_DISPLAY" ] || { sized; echo Output; } ;;
     x11) DISPLAY=:0 xwininfo -root -tree ;;
   esac 2>/dev/null
+}
+sized() { # the size asked for, while the desktop runs: qemu tells the machine the size its window has just then
+  for _ in {1..10}; do
+    case $(said desktop) in
+      *KDE*) kscreen-doctor "output.Virtual-1.addCustomMode.${size/x/.}.75000.full" "output.Virtual-1.mode.$size@75" ;;
+      *sway*) swaymsg -s "$(ls "$XDG_RUNTIME_DIR"/sway-ipc.* | head -1)" "output Virtual-1 mode --custom $size@75Hz" ;; # which takes wlr-randr's and ignores it
+      *) wlr-randr --output Virtual-1 --custom-mode "$size@75Hz" ;;
+    esac >/dev/null 2>&1 && return
+    sleep 0.5
+  done
 }
 (
   until there | grep -qE "$ready"; do sleep 0.2; done
@@ -27,7 +39,8 @@ there() { # what is on the screen, by name
 case $wm in
   hyprland)
     # In the file the author keeps for a user's own settings: some setups reload Hyprland, which undoes anything said at run time.
-    settings=$HOME/$(said settings)
+    settings=$(said settings)
+    settings=$HOME/${settings:-.config/hypr/hyprland.lua}
     mkdir -p "${settings%/*}"
     cat >> "$settings" <<END
 
@@ -54,9 +67,12 @@ Section "Monitor"
 EndSection
 END
     # What Arch's own start file does first: it tells the user's services which screen to use.
-    cat > ~/.xinitrc <<END
+    cat > "$XDG_RUNTIME_DIR/xinitrc" <<END
 for part in /etc/X11/xinit/xinitrc.d/?*.sh; do . "\$part"; done
 exec $(said start)
 END
-    exec startx -- vt1 ;;
+    exec startx "$XDG_RUNTIME_DIR/xinitrc" -- vt1 ;;
+  wayland)
+    export XKB_DEFAULT_LAYOUT=$layout XKB_DEFAULT_VARIANT=$variant XDG_CURRENT_DESKTOP=$(said desktop)
+    exec bash -lc "exec $(said start)" ;;
 esac

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """testrice: open someone else's desktop in a throwaway window.   testrice end-4   (see README.md)"""
-import argparse, contextlib, difflib, fcntl, functools, hashlib, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time
+import argparse, contextlib, difflib, fcntl, functools, hashlib, json, os, pathlib, re, shlex, shutil, signal, socket, subprocess, sys, tempfile, threading, time, urllib.parse
 
 SELF = pathlib.Path(__file__).resolve()
 HERE = SELF.parent
@@ -42,7 +42,28 @@ def kind(rice):
     return wm if wm in ("hyprland", "niri") else "x11"
 
 
+def image_of(name):
+    return CACHE / f"rice-{urllib.parse.quote(name, safe='')}.qcow2"
+
+
+def named(text):
+    """The name of a setup testrice does not know, from what was typed: a folder's path, OWNER/REPO on GitHub, or any other link.
+    A name gives itself again, so what the list shows can be typed. Nothing, where it is none of these."""
+    if text.startswith(("/", "./", "../")) or os.path.isdir(text):
+        return os.path.abspath(text)
+    text = re.sub(r"[?#].*", "", text)
+    text = re.sub(r"^((https?://)?(www\.)?github\.com/|git@github\.com:)", "", text).rstrip("/").removesuffix(".git")
+    return text if re.fullmatch(r"https?://[^\s/]+/\S+|[\w.-]+/[\w.-]+(/\S+)?", text, re.ASCII) else None
+
+
+def custom(name):
+    """What stands in for the rice.json of such a setup. What starts its desktop is kept in its image, by guest/byhand."""
+    return {"title": name, "repo": name if name.startswith(("/", "http")) else f"https://github.com/{name}", "custom": True,
+            "ready": "^Monitor|^Output|[1-9][0-9]* child"}  # any compositor that answers, any window on an X screen
+
+
 RICES = setups()
+RICES |= {name: custom(name) for file in sorted(CACHE.glob("rice-*%2F*.qcow2")) for name in [urllib.parse.unquote(file.name[5:-6])]}
 
 
 def ask(*command):
@@ -84,7 +105,7 @@ def check(window, installing):
 # ---------------------------------------------------------------- the machine
 
 def qemu(title, disk, *extra):
-    return ["qemu-system-x86_64", "-name", title.replace(",", ",,"), "-machine", "q35,accel=kvm", "-cpu", "host",
+    return ["qemu-system-x86_64", "-name", "guest=" + title.replace(",", ",,"), "-machine", "q35,accel=kvm", "-cpu", "host",
             "-smp", str(min(8, os.cpu_count())), "-m", "6G",
             "-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap,cache=unsafe",
             "-device", "virtio-rng-pci", "-no-reboot", *extra]
@@ -200,17 +221,26 @@ def gigabytes(*files):
     return f"{sum(f.stat().st_blocks for f in files if f.exists()) * 512 / 1e9:.1f} GB"
 
 
-def build(target, below, what, usual, advice, *extra):
-    """Boots a copy-on-write layer over `below`, lets the guest install into it, keeps it if that went well."""
+def build(target, below, what, usual, advice, *extra, by_hand=False):
+    """Boots a copy-on-write layer over `below`, lets the guest install into it, keeps it if that went well.
+    By hand: this terminal is the machine's until it ends, and what others downloaded is there to read only, because
+    nobody has looked at such a setup and it could leave a package there for the next one."""
     part, log = target.with_suffix(".part"), CACHE / f"{target.stem}.log"
     (CACHE / "pkg").mkdir(exist_ok=True)
     fast, t0 = mirror(), time.time()
     try:
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", below.name, "-F", "qcow2", part, "40G"], check=True)
         log.write_bytes(b"")
+        if by_hand:
+            print("  Starting the machine, this terminal is inside it in a few seconds.", flush=True)
+            window = shutil.get_terminal_size()
+            extra += ("-device", "virtio-serial-pci", "-chardev", "stdio,id=terminal,signal=off", "-device", "virtconsole,chardev=terminal",
+                      *tell("terminal", f"rows {window.lines} cols {window.columns}"))
         with boot(qemu("testrice, building", part, "-display", "none", "-vga", "none", "-serial", "null", "-serial", f"file:{log}", *tell("mirror", fast),
                        "-virtfs", f"local,path={HERE},mount_tag=testrice,security_model=none,readonly=on",
-                       "-virtfs", f"local,path={CACHE / 'pkg'},mount_tag=pkg,security_model=none", *extra), stdin=subprocess.DEVNULL) as vm:
+                       "-virtfs", f"local,path={CACHE / 'pkg'},mount_tag=pkg,security_model=none{',readonly=on' if by_hand else ''}", *extra), stdin=None if by_hand else subprocess.DEVNULL) as vm:
+            if by_hand:
+                vm.wait()
             while vm.poll() is None:
                 time.sleep(1)
                 if sys.stdout.isatty():
@@ -218,9 +248,14 @@ def build(target, below, what, usual, advice, *extra):
                     now = f"  {what}: {gone // 60}:{gone % 60:02}{f' of about {usual} min' if usual else ''}   {''.join(tail(log, 1))}"
                     print("\r\x1b[K" + now[:shutil.get_terminal_size().columns - 1], end="", flush=True)
         print("\r\x1b[K" if sys.stdout.isatty() else "", end="")
-        if "TESTRICE-BUILT" not in log.read_text(errors="replace"):
+        said, kept = log.read_text(errors="replace"), " The one installed before is still there." if target.exists() else ""
+        if "TESTRICE-GIVENUP" in said:
+            sys.exit(f"Thrown away.{kept}")
+        if "TESTRICE-BUILT" not in said:
+            if by_hand:
+                die(f"{what} was not installed; what went wrong is above, or at the end of {log}.{kept}")
             die(f"{what} could not be installed. Its log ends:\n\n" + "".join(f"    {l}\n" for l in tail(log, 10)) + f"\n{advice}"
-                + (" The one installed before is still there." if target.exists() else "") + f"\nIf it keeps failing: {ISSUES}, with {log}")
+                + kept + f"\nIf it keeps failing: {ISSUES}, with {log}")
         part.rename(target)
     finally:
         part.unlink(missing_ok=True)
@@ -244,7 +279,7 @@ def alone(what, busy=None):
 
 def ready_image(name, update):
     """The image of a setup, with whatever is missing below it built first."""
-    base, image, rice = CACHE / "base.qcow2", CACHE / f"rice-{name}.qcow2", RICES[name]
+    base, image, rice = CACHE / "base.qcow2", image_of(name), RICES[name]
     if image.exists() and not update:
         return image
     with alone("base"):
@@ -254,8 +289,11 @@ def ready_image(name, update):
             # cloud-init in the Arch image looks for a disk of this name on its first start, and for what to do on it.
             build(base, fetch_arch(), "Arch", 0, "Run this again.",
                   "-drive", f"if=virtio,format=raw,readonly=on,file.driver=vvfat,file.dir={HERE / 'guest/cloud-init'},file.label=cidata")
-    with alone(name):
-        if update or not image.exists():
+    with alone(image.stem[5:]):
+        if (update or not image.exists()) and "custom" in rice:
+            build(image, base, name, 0, "", *tell("build", name), *tell("repo", rice["repo"]),
+                  *(["-virtfs", f"local,path={name.replace(',', ',,')},mount_tag=folder,security_model=none,readonly=on"] if name[0] == "/" else []), by_hand=True)
+        elif update or not image.exists():
             build(image, base, rice["title"], rice.get("minutes"), "Its author may have just changed something: try again another day.",
                   *tell("build", name), *tell("wm", kind(rice)))
     return image
@@ -283,8 +321,12 @@ def timezone():
     return where.split("zoneinfo/")[1] if "zoneinfo/" in where else "UTC"
 
 
+def credit(name):
+    return name if "custom" in RICES[name] else f"{RICES[name]['title']} by {RICES[name]['author']}"
+
+
 def open_desktop(name, image, size, headless):
-    rice = RICES[name]
+    rice, whose = RICES[name], credit(name)
     layout, variant = keyboard()
     width, height = size.split("x")
     if headless is None:
@@ -299,17 +341,17 @@ def open_desktop(name, image, size, headless):
         # TMPDIR: everything the desktop writes goes to a file there that qemu has already deleted, so it is gone however this ends.
         # The agent is a socket through which test/guest.py runs commands inside.
         with boot(qemu(
-                f"{rice['title']} by {rice['author']}", image, "-snapshot", "-display", display, "-device", f"virtio-gpu-gl-pci,xres={width},yres={height}", "-vga", "none",
+                whose, image, "-snapshot", "-display", display, "-device", f"virtio-gpu-gl-pci,xres={width},yres={height}", "-vga", "none",
                 "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
                 "-audiodev", "none,id=quiet", "-device", "ich9-intel-hda", "-device", "hda-duplex,audiodev=quiet",
                 "-device", "virtio-serial-pci", "-chardev", f"socket,id=agent,path={run}/agent,server=on,wait=off", "-device", "virtserialport,chardev=agent,name=org.qemu.guest_agent.0",
                 "-chardev", f"socket,id=ready,path={run}/ready", "-device", "virtserialport,chardev=ready,name=testrice.ready", "-serial", "null",
-                "-fw_cfg", f"name=opt/testrice/session,file={HERE / 'guest/session'}", *tell("run", name), *tell("wm", kind(rice)), *tell("ready", rice["ready"]),
-                *tell("settings", rice.get("settings")), *tell("start", rice.get("start") or (rice["wm"].lower() if kind(rice) == "x11" else "")),
+                "-fw_cfg", f"name=opt/testrice/session,file={HERE / 'guest/session'}", *tell("run", name), *tell("wm", "" if "custom" in rice else kind(rice)), *tell("ready", rice["ready"]),
+                *tell("settings", rice.get("settings")), *tell("start", rice.get("start") or (rice.get("wm", "").lower() if kind(rice) == "x11" else "")),
                 *tell("size", size), *tell("layout", layout), *tell("variant", variant), *tell("timezone", timezone())),
                 env=os.environ | {"TMPDIR": str(CACHE)}, start_new_session=True, stderr=open(f"{run}/errors", "w")) as vm:
-            print(f"Opening {rice['title']} by {rice['author']}. Close the window when you are done.\n"
-                  f"  While the mouse is over it, your keys go to it. If it locks itself, the password is rice.\n  {rice['hint']}", flush=True)
+            print(f"Opening {whose}. Close the window when you are done.\n"
+                  f"  While the mouse is over it, your keys go to it. If it locks itself, the password is rice.\n  {rice.get('hint', 'Its keys are in what its author wrote about it.')}", flush=True)
 
             def listen():
                 line, _ = ear.accept()
@@ -324,9 +366,15 @@ def open_desktop(name, image, size, headless):
                 code, stopped = 0, True
         if code:
             die("the machine stopped with an error:\n" + pathlib.Path(run, "errors").read_text())
+    again = f"{ME} {shlex.quote(name)} --update"
+    if not (up.is_set() or stopped) and "custom" in rice:
+        return print(f"\nIt closed before the desktop was up. If that was not you, something is missing in it. To install it anew:  {again}")
     if not (up.is_set() or stopped):
-        return print(f"\nIt closed before the desktop was up. If that was not you, its newest version may do better:  {ME} {name} --update")
-    print(f"\nGone. Nothing of it was kept, and nothing of yours was touched.\n\n{rice['title']} is by {rice['author']}: {rice['repo']}\n"
+        return print(f"\nIt closed before the desktop was up. If that was not you, its newest version may do better:  {again}")
+    print("\nGone. Nothing of it was kept, and nothing of yours was touched.\n")
+    if "custom" in rice:
+        return print(f"To have it for real, on Arch Linux, follow its author's steps: {rice['repo']}\n")
+    print(f"{rice['title']} is by {rice['author']}: {rice['repo']}\n"
           "To have it for real, on Arch Linux, the author's own steps are:\n")
     for step in rice["steps"]:
         print(f"    {step}")
@@ -336,23 +384,26 @@ def open_desktop(name, image, size, headless):
 def listing():
     print()
     for name, rice in RICES.items():
-        image = CACHE / f"rice-{name}.qcow2"
+        image = image_of(name)
+        if "custom" in rice:
+            print(f"  {name}\n  {'':<12}installed by hand, {gigabytes(image)}\n")
+            continue
         state = f"installed, {gigabytes(image)}" if image.exists() else f"first time about {rice['minutes']} min" if "minutes" in rice else "not installed"
         print(f"  {name:<12}{rice['look']}\n  {'':<12}{rice['title']} by {rice['author']}, on {rice['wm']}; {state}\n")
-    print(f"Open one with  {ME} NAME")
+    print(f"Open one with  {ME} NAME,  any other setup with  {ME} LINK")
     if CACHE.exists():
         print(f"All of it takes {gigabytes(*CACHE.rglob('*'))}. Remove one with  {ME} NAME --remove,  all of it with  rm -r {CACHE}")
     print()
 
 
 def remove(name):
-    image = CACHE / f"rice-{name}.qcow2"
+    image = image_of(name)
     files = [f for f in (image, image.with_suffix(".part"), image.with_suffix(".log")) if f.exists()]  # .part: of an installation that was killed
     if not files:
         die(f"{name} is not installed.")
     if subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64 .*file={re.escape(str(image))},"], stdout=subprocess.DEVNULL).returncode == 0:
         die(f"{name} is open. Close its window first.")
-    with alone(name, f"{name} is being installed just now. Stop that first, with Ctrl+C where it runs."):
+    with alone(image.stem[5:], f"{name} is being installed just now. Stop that first, with Ctrl+C where it runs."):
         size = gigabytes(*files)
         for file in files:
             file.unlink()
@@ -364,7 +415,7 @@ def remove(name):
 def main():
     p = argparse.ArgumentParser(prog=ME, description="Open someone else's Linux desktop in a throwaway window.",
                                 epilog="Without a name it lists the setups there are.")
-    p.add_argument("rice", nargs="?", metavar="SETUP", help="its name in the list")
+    p.add_argument("rice", nargs="?", metavar="SETUP", help="its name in the list; or any other setup: a link, OWNER/REPO on GitHub, or a folder")
     p.add_argument("--size", default="1600x900", metavar="WIDTHxHEIGHT", help="size of the screen in the window (default 1600x900)")
     one = p.add_mutually_exclusive_group()
     one.add_argument("--update", action="store_true", help="install the setup's newest version, without opening it")
@@ -376,9 +427,12 @@ def main():
         if len(sys.argv) > 1:
             die(f"which setup? For example:  {ME} {next(iter(RICES))} {' '.join(sys.argv[1:])}")
         return listing()
+    if args.rice not in RICES and (name := named(args.rice)):
+        args.rice = name
+        RICES.setdefault(name, custom(name))
     if args.rice not in RICES:
         near = difflib.get_close_matches(args.rice, RICES, 1)
-        die(f'there is no setup "{args.rice}".' + (f" Did you mean {near[0]}?" if near else "") + f" See them all with  {ME}")
+        die(f'there is no setup "{args.rice}".' + (f" Did you mean {near[0]}?" if near else "") + f" See them all with  {ME}\nAny other setup opens by its link:  {ME} https://github.com/OWNER/REPO")
     if args.remove:
         return remove(args.rice)
     if not re.fullmatch(r"\d+x\d+", args.size):
@@ -386,17 +440,22 @@ def main():
     for end in (signal.SIGTERM, signal.SIGHUP):  # so that a machine never outlives the command that opened it
         signal.signal(end, lambda *a: sys.exit(1))
     CACHE.mkdir(parents=True, exist_ok=True)
-    rice, installing = RICES[args.rice], args.update or not (CACHE / f"rice-{args.rice}.qcow2").exists()
+    rice, installing = RICES[args.rice], args.update or not image_of(args.rice).exists()
+    if installing and "custom" in rice:
+        if not (sys.stdin.isatty() and sys.stdout.isatty()):
+            die(f"{args.rice} is installed by hand: run this in a terminal.")
+        if args.rice[0] == "/" and not os.path.isdir(args.rice):
+            die(f"there is no folder {args.rice}.")
     check(not args.update and args.headless is None, installing)
     if installing:
-        then = ", ".join([f"about {rice['minutes']} min"] * ("minutes" in rice) + ["then it opens by itself"] * (not args.update))
-        print(f"Installing {rice['title']} by {rice['author']}, the way its author says." + (f" {then[0].upper()}{then[1:]}." if then else ""))
+        then = ", ".join([f"about {rice.get('minutes')} min"] * ("minutes" in rice) + ["then it opens by itself"] * (not args.update))
+        print(f"Installing {credit(args.rice)}, the way its author says." + (" You do that yourself, in this terminal." if "custom" in rice else "") + (f" {then[0].upper()}{then[1:]}." if then else ""))
         if not (CACHE / "base.qcow2").exists():
             print("The first setup also needs Arch itself: 0.6 GB and a few minutes more.")
     ready_passt()
     image = ready_image(args.rice, args.update)
     if args.update:
-        print(f"{rice['title']} is up to date. Open it with  {ME} {args.rice}")
+        print(f"{rice['title']} is up to date. Open it with  {ME} {shlex.quote(args.rice)}")
     else:
         open_desktop(args.rice, image, args.size, args.headless)
 

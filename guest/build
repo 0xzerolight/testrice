@@ -3,13 +3,28 @@
 set -euo pipefail
 said() { sudo cat "/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/$1/raw"; }
 name=$(said build)
-sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000 pkg /run/pkg
+exec 3>&1
+# A name with a slash is a setup testrice does not know, installed by hand: from here on everything is said and asked in the
+# terminal on the host. Only what the host reads goes to the log.
+by_hand=
+if [[ $name == */* ]]; then
+  by_hand=1
+  sudo systemctl mask --quiet --runtime --now serial-getty@hvc0
+  sudo chown "$USER" /dev/hvc0
+  exec <>/dev/hvc0 >&0 2>&1
+  stty sane $(said terminal)
+  sudo install -m755 /run/testrice/guest/giveup /usr/local/bin/
+  trap giveup INT
+fi
+sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000${by_hand:+,ro} pkg /run/pkg
+# pacman reads every folder named there and downloads into the first it may write to.
+[ -z "$by_hand" ] || sudo sed -i '/^CacheDir/a CacheDir = /var/cache/pacman/pkg/' /etc/pacman.conf
 sudo bash /run/testrice/guest/mirror
 # The network needs a moment after the start. Five minutes without the mirrors is the end, with pacman's own words in the log.
-timeout 300 bash -c 'until sudo pacman -Sy; do sleep 1; done'
+timeout --foreground 300 bash -c 'until sudo pacman -Sy; do sleep 1; done'
 sudo pacman -Su --noconfirm
 # What guest/session starts an X11 setup with, and asks what is on its screen.
-[ "$(said wm)" != x11 ] || sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo
+[ -n "$by_hand" ] || [ "$(said wm)" != x11 ] || sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo
 # chsh asks for a password that sudo does not need, and an installer that changes the shell would wait for it.
 sudo sed -i '1a auth sufficient pam_permit.so' /etc/pam.d/chsh
 # Ninja starts ten compilers at once here and Quickshell's largest take 1 GB each: more than the machine's 6 GB,
@@ -22,18 +37,26 @@ mkdir -p $built
 sudo cp -rn /run/pkg/built/. $built/ 2>/dev/null || true
 sudo chown -R "$USER": $built
 export PKGDEST=$built
-bash -eo pipefail "/run/testrice/rices/$name/install.sh" < <(yes e)
-sudo mkdir -p /run/pkg/built
-sudo cp -rn $built/. /run/pkg/built/
+if [ -n "$by_hand" ]; then
+  trap : INT
+  bash /run/testrice/guest/byhand "$name" "$(said repo)"
+  stty -isig # Ctrl+C now would throw away what was just installed
+  exec >&3 2>&1
+  sudo rm -rf /usr/local/bin/giveup /var/cache/pacman/pkg/*
+else
+  bash -eo pipefail "/run/testrice/rices/$name/install.sh" < <(yes e)
+  sudo mkdir -p /run/pkg/built
+  sudo cp -rn $built/. /run/pkg/built/
+fi
 sudo swapoff /swap/build
 sudo rm /swap/build
 # testrice starts the desktop itself; a login screen that came with a setup would take its place.
 sudo systemctl set-default multi-user.target
-rm -rf ~/.cache/yay ~/.cache/paru ~/.cache/go-build ~/.cargo ~/.cache/uv
+rm -rf ~/.cache/yay ~/.cache/paru ~/.cache/go-build ~/.cargo/{registry,git} ~/.cache/uv
 sudo rm -rf /var/lib/pacman/sync /tmp/* /var/tmp/* || true
 sudo sed -i 's|^CacheDir.*|#CacheDir = /var/cache/pacman/pkg/|' /etc/pacman.conf
 sudo journalctl --vacuum-size=1M || true
 # btrfs gives up the room of deleted files only when it next writes itself out, and fstrim skips it until then.
 sync
 sudo fstrim -av || true
-echo TESTRICE-BUILT
+echo TESTRICE-BUILT >&3

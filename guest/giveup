@@ -1,0 +1,4 @@
+#!/bin/bash
+# Ends an installation by hand and keeps nothing of it. At once: the disk is thrown away too.
+echo TESTRICE-GIVENUP | sudo tee /dev/ttyS1 >/dev/null
+sudo systemctl poweroff -ff

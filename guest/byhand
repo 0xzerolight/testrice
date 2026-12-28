@@ -1,0 +1,98 @@
+#!/bin/bash
+# In place of an install.sh, for a setup that testrice does not know: a shell for the person who asked for it, and
+# afterwards a look at what they installed. What starts it is left in /etc/testrice, where guest/session finds it.
+name=$1 repo=$2
+trap : INT # Ctrl+C at the question below is no reason to lose the installation
+cd ~
+
+clear
+echo "You are inside the machine: a plain Arch with Hyprland, git and yay. sudo asks for no password; yours is rice."
+echo "Install the setup here the way its author says:"
+echo
+if [[ $name == /* ]]; then
+  sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000,ro folder /run/folder
+  sudo cp -r --no-preserve=ownership /run/folder "$HOME/${name##*/}"
+  sudo chown -R "$USER": "$HOME/${name##*/}"
+  sudo umount /run/folder
+  echo "    ~/${name##*/}, a copy of your folder"
+else
+  echo "    $repo"
+  echo
+  echo "Follow its README from the first line. If it has no steps, git clone it and copy its files to where they belong."
+fi
+cat <<'END'
+
+If it is for Hyprland, it needs a hyprland.lua. One with only a hyprland.conf was written for an older Hyprland,
+which Arch no longer has, and cannot open here.
+
+  exit      when it is installed: the desktop opens
+  giveup    throws all of this away
+
+END
+
+# Many installers restart at the end, and that would be the end of the machine.
+sudo systemctl mask --quiet --runtime reboot.target
+
+desktops() { # what can be started: one a line, as WM|COMMAND|DESKTOP NAMES|NAME
+  local file wm start program
+  for file in /usr{,/local}/share/{wayland-sessions,xsessions}/*.desktop; do
+    [ -e "$file" ] || continue
+    of() { sed -n "s/^$1=//p" "$file" | head -1; }
+    start=$(of Exec) program=$(of TryExec)
+    command -v "${program:-${start%% *}}" >/dev/null || continue
+    case $file:$(of DesktopNames) in
+      *:*Hyprland*)
+        [ -e ~/.config/hypr/hyprland.lua ] || continue # Hyprland is always there, so only its configuration tells
+        wm=hyprland ;;
+      *:niri*) wm=niri ;;
+      */wayland-sessions/*) wm=wayland ;;
+      *) wm=x11 ;;
+    esac
+    echo "$wm|$start|$(of DesktopNames)|$(of Name)"
+  done | awk -F'|' '!seen[$1 $2]++'
+  [ ! -e ~/.xinitrc ] || echo 'x11|sh ~/.xinitrc||what your ~/.xinitrc starts'
+}
+
+while :; do
+  bash -l
+  mapfile -t found < <(desktops)
+  echo
+  if [ ${#found[@]} = 0 ]; then
+    if [ -e ~/.config/hypr/hyprland.conf ]; then
+      echo "This setup has a hyprland.conf and no hyprland.lua: it was written for an older Hyprland, which Arch no longer has."
+      echo "It cannot open here until its author changes that. giveup throws all of this away."
+    else
+      echo "There is nothing to open yet: no ~/.config/hypr/hyprland.lua, no other desktop and no ~/.xinitrc."
+      echo "Go on installing, then exit; or giveup."
+    fi
+    echo
+    continue
+  fi
+  n=1
+  if [ ${#found[@]} -gt 1 ]; then
+    echo "More than one desktop can be opened now:"
+    echo
+    for i in "${!found[@]}"; do echo "  $((i + 1))  ${found[i]##*|}"; done
+    echo
+    until read -rp "Which one is it? " n && [[ $n =~ ^[1-9][0-9]?$ ]] && [ "$n" -le ${#found[@]} ]; do :; done
+  fi
+  IFS='|' read -r wm start names title <<<"${found[n - 1]}"
+  case $wm in # what guest/session needs for it
+    x11) needs="xorg-server xorg-xinit xorg-xwininfo" ;;
+    wayland) needs=wlr-randr ;;
+    *) needs= ;;
+  esac
+  if [ -n "$needs" ] && ! sudo pacman -S --noconfirm --needed $needs; then
+    echo
+    echo "$needs could not be installed, which testrice needs to open it. You are back in the machine: exit tries again."
+    echo
+    continue
+  fi
+  break
+done
+names=${names%;}
+sudo mkdir -p /etc/testrice
+echo "$wm" | sudo tee /etc/testrice/wm >/dev/null
+echo "$start" | sudo tee /etc/testrice/start >/dev/null
+echo "${names//;/:}" | sudo tee /etc/testrice/desktop >/dev/null
+echo "Keeping it: $title. This takes a moment."

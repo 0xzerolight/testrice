@@ -28,6 +28,11 @@ def mine():
     return hashlib.sha256(repr([(str(p), p.lstat().st_size, p.lstat().st_mtime) for p in sorted(files) if p.exists()]).encode()).hexdigest()
 
 
+def there():
+    """The machines that run, and the files in testrice's folder."""
+    return subprocess.run(["pgrep", "-f", "^qemu-system.*name=opt/testrice/(run|build)"], capture_output=True, text=True).stdout.split(), sorted(p.name for p in CACHE.iterdir())
+
+
 def look(name):
     rice = json.loads((RICES / name / "rice.json").read_text())
     desk = Desk()
@@ -66,10 +71,6 @@ if __name__ == "__main__":
         for name in names:
             installed(name)
             (OUT / f"{name}.jpg").unlink(missing_ok=True)
-
-        def there():
-            """The machines that run, and the files in testrice's folder."""
-            return subprocess.run(["pgrep", "-f", "^qemu-system.*name=opt/testrice/run"], capture_output=True, text=True).stdout.split(), sorted(p.name for p in CACHE.iterdir())
 
         before, was, failed = mine(), there(), []
         for some in range(0, len(names), 3):  # three at a time: each takes up to 6 GB
