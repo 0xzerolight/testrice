@@ -32,7 +32,7 @@ exec {qemu} "$@"
 """
 # The terminal's whole face turns at the first letter of whatever arrives, a key or the report of a click; the rest of it is swallowed.
 TURN = r'''printf "\033[?1000h"; n=0; while read -rsn1 k; do n=$((1-n)); [ $n = 1 ] && printf "\033[?5h" || printf "\033[?5l"; while read -rsn1 -t 0.05 k; do :; done; done'''
-FLOOD = "while :; do seq 1 100000; done"
+FLOOD = "touch /tmp/writing; while :; do seq 1 100000; done"  # it says when it begins: a terminal may take a while to come up
 
 
 def written(folder):
@@ -190,11 +190,12 @@ def feel(name):
         i.to(b, y)
         time.sleep(0.4)
     start(FLOOD)
-    time.sleep(9)
+    desk.wait(lambda: guest.sh("ls /tmp/writing 2>/dev/null"), "the second terminal to write", 30)
+    time.sleep(1)
+    t0 = time.time()
+    time.sleep(6)  # all of these six seconds count, whatever happens in them
     drawn, shown, own = written(desk.tmp)
-    # The five seconds in which the machine made most: a terminal may take a while to come up.
-    t0 = max((time.time() - 5 - n / 2 for n in range(15)), key=lambda t: bisect.bisect(drawn, t + 5) - bisect.bisect(drawn, t))
-    made, passed, uneven, wait = frames(drawn, shown, t0, t0 + 5)
+    made, passed, uneven, wait = frames(drawn, shown, t0, t0 + 6)
     print(f"  key       shows after {ms(keys)}\n  click     shows after {ms(clicks)}\n"
           f"  pointer   {'the computer draws it' if own else 'drawn inside the machine'}; behind a moving hand by "
           + (ms(late, len(late)) if late else "nobody knows: it was not seen") + "\n"
