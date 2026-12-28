@@ -6,7 +6,7 @@
 A setup that is not installed is installed first. For each: test/out/NAME.jpg, the desktop and then one picture per key,
 and what the setup itself complains about. At the end it says whether anything was left running or behind, or changed in
 your own configuration; that, or a desktop that did not come up, fails it. Whether a desktop looks right, only the pictures say."""
-import hashlib, json, os, pathlib, subprocess, sys, time
+import hashlib, json, os, pathlib, re, subprocess, sys, time
 
 sys.dont_write_bytecode = True
 from PIL import Image
@@ -29,8 +29,10 @@ def mine():
 
 
 def there():
-    """The machines that run, and the files in testrice's folder."""
-    return subprocess.run(["pgrep", "-f", "^qemu-system.*name=opt/testrice/(run|build)"], capture_output=True, text=True).stdout.split(), sorted(p.name for p in CACHE.iterdir())
+    """The machines that this checkout's testrice runs, and the files in testrice's folder."""
+    # Another checkout may lie in a folder of this one, so what follows the path counts too: what a build mounts, or a desktop's session.
+    ours = f"^qemu-system.*={re.escape(str(HERE.parent))}(,mount_tag=testrice,|/guest/session )"
+    return subprocess.run(["pgrep", "-f", ours], capture_output=True, text=True).stdout.split(), sorted(p.name for p in CACHE.iterdir())
 
 
 def look(name):
