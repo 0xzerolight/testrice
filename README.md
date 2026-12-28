@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-Try any Linux rice without touching your own setup.
+Try any Linux rice without touching your own.
 </p>
 
 <p align="center">
