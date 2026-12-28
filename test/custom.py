@@ -73,7 +73,7 @@ def install(folder, choice):
     t.until("giveup .*\n")
     t.until(r"\$ ")
     t.type("exit")
-    t.until("nothing to open yet")
+    t.until("Nothing to open yet")
     t.until(r"\$ ")
     t.run("sudo reboot; reboot; sleep 3")
     t.run(f"bash ~/'{folder.name}'/install.sh")
@@ -85,7 +85,7 @@ def install(folder, choice):
     t.until("Which one")
     number = re.findall(rf"(\d)  .*{choice}", t.text)[-1]
     t.type(number)
-    t.until("Keeping it")
+    t.until("Saving")
     t.until("is up to date. Open")
     t.end()
 

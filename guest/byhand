@@ -6,8 +6,8 @@ trap : INT # Ctrl+C at the question below is no reason to lose the installation
 cd ~
 
 clear
-echo "You are inside the machine: a plain Arch with Hyprland, git and yay. sudo asks for no password; yours is rice."
-echo "Install the setup here the way its author says:"
+echo "Inside the machine: plain Arch with Hyprland, git and yay. sudo asks no password; yours is rice."
+echo "Install it as its author says:"
 echo
 if [[ $name == /* ]]; then
   sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000,ro folder /run/folder
@@ -17,16 +17,13 @@ if [[ $name == /* ]]; then
   echo "    ~/${name##*/}, a copy of your folder"
 else
   echo "    $repo"
-  echo
-  echo "Follow its README from the first line. If it has no steps, git clone it and copy its files to where they belong."
 fi
 cat <<'END'
 
-If it is for Hyprland, it needs a hyprland.lua. One with only a hyprland.conf was written for an older Hyprland,
-which Arch no longer has, and cannot open here.
+A Hyprland setup needs a hyprland.lua; one with only hyprland.conf no longer runs on Arch.
 
-  exit      when it is installed: the desktop opens
-  giveup    throws all of this away
+  exit      opens the desktop
+  giveup    throws it away
 
 END
 
@@ -59,28 +56,24 @@ while :; do
   echo
   if [ ${#found[@]} = 0 ]; then
     if [ -e ~/.config/hypr/hyprland.conf ]; then
-      echo "This setup has a hyprland.conf and no hyprland.lua: it was written for an older Hyprland, which Arch no longer has."
-      echo "It cannot open here until its author changes that. giveup throws all of this away."
+      echo "Only a hyprland.conf here, no hyprland.lua: it cannot run on Arch's Hyprland. giveup throws it away."
     else
-      echo "There is nothing to open yet: no ~/.config/hypr/hyprland.lua, no other desktop and no ~/.xinitrc."
-      echo "Go on installing, then exit; or giveup."
+      echo "Nothing to open yet: no hyprland.lua, no other desktop, no ~/.xinitrc. Go on, then exit; or giveup."
     fi
     echo
     continue
   fi
   n=1
   if [ ${#found[@]} -gt 1 ]; then
-    echo "More than one desktop can be opened now:"
-    echo
     for i in "${!found[@]}"; do echo "  $((i + 1))  ${found[i]##*|}"; done
     echo
-    until read -rp "Which one is it? " n && [[ $n =~ ^[1-9][0-9]?$ ]] && [ "$n" -le ${#found[@]} ]; do :; done
+    until read -rp "Which one? " n && [[ $n =~ ^[1-9][0-9]?$ ]] && [ "$n" -le ${#found[@]} ]; do :; done
   fi
   IFS='|' read -r wm start names title <<<"${found[n - 1]}"
   # What guest/session starts an X11 setup with, and asks what is on its screen.
   if [ "$wm" = x11 ] && ! sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo; then
     echo
-    echo "The X server could not be installed, which this desktop needs. You are back in the machine: exit tries again."
+    echo "The X server did not install. exit tries again."
     echo
     continue
   fi
@@ -91,4 +84,4 @@ sudo mkdir -p /etc/testrice
 echo "$wm" | sudo tee /etc/testrice/wm >/dev/null
 echo "$start" | sudo tee /etc/testrice/start >/dev/null
 echo "${names//;/:}" | sudo tee /etc/testrice/desktop >/dev/null
-echo "Keeping it: $title. This takes a moment."
+echo "Saving $title."
