@@ -8,5 +8,5 @@
   "hint": "Super+Space opens the launcher, Super+T a terminal, Super+A the control centre, Super+S the settings, Super+Tab shows all windows.",
   "try": ["super+space", "esc", "super+a", "super+a", "super+t", "super+s", "super+tab"],
   "steps": ["bash <(curl -fsSL https://raw.githubusercontent.com/Trendorin/yami/main/install.sh)"],
-  "minutes": 3
+  "minutes": 2
 }
