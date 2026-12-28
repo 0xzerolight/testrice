@@ -26,6 +26,12 @@ while True:
     time.sleep(0.001)
 END
 }
+
+# What the user's shell sets at a login, which some setups need for their programs to be found. Only its variables are taken:
+# a shell that itself starts a desktop, or another shell, must not get in the way. Hence no terminal, and no number of one.
+shell=$(getent passwd "$USER" | cut -d: -f7)
+env -u XDG_VTNR setsid -w timeout -k 1 10 "$shell" -lic "env -0 > $XDG_RUNTIME_DIR/login" </dev/null &>/dev/null
+[ ! -e "$XDG_RUNTIME_DIR/login" ] || while IFS= read -rd '' variable; do export "$variable"; done < "$XDG_RUNTIME_DIR/login"
 export XDG_SESSION_TYPE=$([ "$wm" = x11 ] && echo x11 || echo wayland)
 
 # For X11, and for niri wherever a setup leaves the layout open.
@@ -54,7 +60,7 @@ case $wm in
     cat >> "$settings" <<END
 
 hl.config({ input = { kb_layout = '$layout', kb_variant = '$variant' } })
-hl.monitor({ output = "", mode = "$size@$rate", position = "auto", scale = 1 })
+hl.monitor({ output = "Virtual-1", mode = "$size@$rate", position = "auto", scale = 1 })
 END
     start=$(said start)
     nudge
@@ -110,6 +116,8 @@ next(pathlib.Path("/sys/class/drm").glob("card*-Virtual-1/status")).write_text("
 END
     udevadm settle
     nudge # after the card is back
+    # The pointer that wlroots leaves to the graphics card is upside down here, and below where it clicks.
+    export WLR_NO_HARDWARE_CURSORS=1
     export XKB_DEFAULT_LAYOUT=$layout XKB_DEFAULT_VARIANT=$variant XDG_CURRENT_DESKTOP=$(said desktop)
-    exec bash -lc "exec $(said start)" ;;
+    exec bash -c "exec $(said start)" ;;
 esac
