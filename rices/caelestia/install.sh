@@ -3,4 +3,4 @@
 sudo pacman -S --noconfirm --needed --asdeps pipewire-jack
 # The author's steps: the CLI from the AUR, then its own installer (--noconfirm takes its defaults).
 yay -S --noconfirm --needed caelestia-cli
-caelestia install --noconfirm --aur-helper yay
+caelestia install --noconfirm
