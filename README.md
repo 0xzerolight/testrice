@@ -30,10 +30,10 @@ Larger: <a href="assets/clip.mp4">clip.mp4</a>. Waiting for a desktop to start p
 | `dux` | Polished and complete: launcher, control centre and settings for everything, on scrolling windows | [Dux Shell](https://github.com/duxlabs-dev/dux-shell) by Dux Labs | niri | 1 min | 0.5 GB |
 | `end-4` | Google's Material look on a tiling desktop: everything takes its colours from the wallpaper | [illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 | Hyprland | 10 min | 4.5 GB |
 | `gh0stzk` | Eighteen different desktops in one, switched with a key | [gh0stzk's dotfiles](https://github.com/gh0stzk/dotfiles) by gh0stzk | bspwm | 5 min | 2.0 GB |
-| `hyde` | A dozen complete themes to switch between, each with its own wallpapers, bar and colours | [HyDE](https://github.com/HyDE-Project/HyDE) by the HyDE Project | Hyprland | 13 min | 4.9 GB |
+| `hyde` | A dozen complete themes to switch between, each with its own wallpapers, bar and colours | [HyDE](https://github.com/HyDE-Project/HyDE) by the HyDE Project | Hyprland | 13 min | 4.4 GB |
 | `ml4w` | A friendly full desktop: bar, dock, a settings app for everything, colours from the wallpaper | [ML4W OS](https://github.com/mylinuxforwork/dotfiles) by Stephan Raabe | Hyprland | 3 min | 2.4 GB |
 | `noctalia` | Calm and rounded, on a desktop whose windows sit side by side on an endless strip | [Noctalia](https://github.com/noctalia-dev/noctalia) by the Noctalia team | niri | 1 min | 0.6 GB |
-| `nscde` | A Unix workstation from 1995, working today: the CDE desktop with its front panel | [NsCDE](https://github.com/NsCDE/NsCDE) by Hegel3DReloaded | FVWM, X11 | 3 min | 0.7 GB |
+| `nscde` | A Unix workstation from 1995, working today: the CDE desktop with its front panel | [NsCDE](https://github.com/NsCDE/NsCDE) by Hegel3DReloaded | FVWM, X11 | 3 min | 0.5 GB |
 | `serpantinum` | Dark and animated: a wallpaper carousel, a music player and a calendar that drop in at a key | [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro | Hyprland | 4 min | 2.3 GB |
 | `yami` | Pixel art: every edge, letter and icon drawn in whole pixels | [Yami](https://github.com/Trendorin/yami) by Trendorin | niri | 3 min | 2.2 GB |
 
@@ -57,7 +57,7 @@ cd testrice
 
 If something is missing, it says what, before it fetches anything. To have the command everywhere: `ln -s "$PWD/testrice" ~/.local/bin/`.
 
-testrice runs without root. Where your computer keeps it from starting (an Ubuntu with its ban on user namespaces, a user outside the `kvm` group), it prints the one command that allows it. The one for Ubuntu is not yet confirmed on a stock Ubuntu; please open an issue if it does not help.
+testrice runs without root. Where your computer keeps it from starting (an Ubuntu with its ban on user namespaces, a user outside the `kvm` group), it prints what allows it. What it prints for Ubuntu is not yet confirmed on a stock Ubuntu; please open an issue if it does not help.
 
 ## Usage
 
