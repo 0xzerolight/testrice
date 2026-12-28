@@ -37,7 +37,7 @@ def look(name):
     rice = json.loads((RICES / name / "rice.json").read_text())
     desk = Desk()
     i = desk.input
-    i.type(f"testrice {name}")
+    i.type(f"testrice {name} --size 1600x900")
     t0 = time.time()
     i.tap("\n")
     desk.wait(lambda: "The desktop is up" in desk.says(), f"{name} to come up", 90)

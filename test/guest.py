@@ -29,7 +29,7 @@ class Guest:
         signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))  # so that `with` ends the machine then too
         self.dir = pathlib.Path(tempfile.mkdtemp(prefix="testrice-test-"))
         self.t0 = time.time()
-        self.p = subprocess.Popen([RUN, name, f"--headless={card}"], env=os.environ | {"XDG_RUNTIME_DIR": str(self.dir)},
+        self.p = subprocess.Popen([RUN, name, "--size", "1600x900", f"--headless={card}"], env=os.environ | {"XDG_RUNTIME_DIR": str(self.dir)},
                                   stdout=open(self.dir / "said", "w"), stderr=subprocess.STDOUT)
 
     def wait(self, seconds=180):
