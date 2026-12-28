@@ -14,8 +14,9 @@ from guest import RUN, Guest
 from look import CACHE, mine, there
 
 HERE = pathlib.Path(__file__).resolve().parent
-INSTALL = """sudo pacman -S --noconfirm --needed sway xorg-twm xorg-xclock
+INSTALL = """sudo pacman -S --noconfirm --needed polkit sway xorg-twm xorg-xclock
 printf 'xclock -geometry 200x200+9+9 &\\nexec twm\\n' > ~/.xinitrc
+echo 'export FROM_LOGIN=yes' >> ~/.bashrc
 """
 
 
@@ -75,8 +76,15 @@ def install(folder, choice):
     t.type("exit")
     t.until("Nothing to open yet")
     t.until(r"\$ ")
-    t.run("sudo reboot; reboot; sleep 3")
+    t.type("sudo reboot")
+    t.until("No restart needed")
+    t.run("test -d ~/.config && ls /dev/dri/renderD128 && echo FOU''ND")
+    assert "FOUND" in t.text, "no ~/.config or no graphics card while installing"
+    t.run("stty -opost; printf 'ab\\ncd'; stty opost")
+    assert "ab\ncd" in t.text, "the terminal ends the machine's lines a second time"
     t.run(f"bash ~/'{folder.name}'/install.sh")
+    t.type("reboot")  # which nobody may without polkit, on a bare Arch
+    t.until("No restart needed")
     # As root, against the host. After the installation: pacman would try to download into what looks writable.
     for tag, place in (("pkg", "/run/pkg"), ("folder", "/run/again")):
         t.run(f"sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,rw {tag} {place}; sudo mount -o remount,rw {place}; sudo touch {place}/planted; sudo mount -o remount,ro {place}")
@@ -105,14 +113,17 @@ def sway(folder):
     subprocess.run(["kitty", "@", "--to", f"unix:{desk.tmp}/terminal", "send-text", f"testrice '{folder}' --size 1280x800\\r"], check=True)
     desk.wait(lambda: "Up in " in desk.says(), "Sway to come up", 90)
     time.sleep(3)
-    got = Guest.at(desk.tmp).sh("swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.* -t get_outputs --raw")
+    got = Guest.at(desk.tmp).sh("swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.* -t get_outputs --raw; sudo cat /proc/$(pgrep -xo sway)/environ")
     desk.still(HERE / "out/custom.png")
     desk.close()
     desk.wait(lambda: subprocess.run(["pgrep", "-f", f"^qemu-system.*guest={folder.parent}"], stdout=subprocess.DEVNULL).returncode, "the machine to end")
     assert re.search(r'"current_mode":\s*{\s*"width":\s*1280,\s*"height":\s*800\b', got), got
+    assert "FROM_LOGIN=yes" in got, "the desktop does not have what the login shell sets"
 
 
 def xinitrc(folder):
+    with open(folder / "install.sh", "a") as steps:
+        steps.write("echo 'exec sleep 60' >> ~/.bashrc\n")  # as those do who go from bash to another shell there
     install(folder, "xinitrc")
     with Guest(str(folder)) as guest:
         guest.wait(60)
