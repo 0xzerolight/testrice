@@ -321,6 +321,17 @@ def timezone():
     return where.split("zoneinfo/")[1] if "zoneinfo/" in where else "UTC"
 
 
+def sound():
+    """Where the machine's sound goes: to PulseAudio's socket, which PipeWire has too. It is tried first, because qemu does
+    not start where nothing answers there; without one the machine is silent."""
+    at = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "pulse/native")
+    if "pa" in ask("qemu-system-x86_64", "-audiodev", "help").split():
+        with socket.socket(socket.AF_UNIX) as server, contextlib.suppress(OSError):
+            server.connect(at)
+            return f"pa,server=unix:{at}"
+    return "none"
+
+
 def credit(name):
     return name if "custom" in RICES[name] else f"{RICES[name]['title']} by {RICES[name]['author']}"
 
@@ -339,17 +350,19 @@ def open_desktop(name, image, size, headless):
         ear.listen(1)
         t0, up, stopped = time.time(), threading.Event(), False
         # TMPDIR: everything the desktop writes goes to a file there that qemu has already deleted, so it is gone however this ends.
+        # PULSE_PROP: PipeWire's session manager otherwise writes down the volume of every program, and so of this one.
+        # The sound card has no input: the setups are other people's code, and your microphone is not for them.
         # The agent is a socket through which test/guest.py runs commands inside.
         with boot(qemu(
                 whose, image, "-snapshot", "-display", display, "-device", f"virtio-gpu-gl-pci,xres={width},yres={height}", "-vga", "none",
                 "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
-                "-audiodev", "none,id=quiet", "-device", "ich9-intel-hda", "-device", "hda-duplex,audiodev=quiet",
+                "-audiodev", f"{'none' if headless is not None else sound()},id=sound", "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=sound",
                 "-device", "virtio-serial-pci", "-chardev", f"socket,id=agent,path={run}/agent,server=on,wait=off", "-device", "virtserialport,chardev=agent,name=org.qemu.guest_agent.0",
                 "-chardev", f"socket,id=ready,path={run}/ready", "-device", "virtserialport,chardev=ready,name=testrice.ready", "-serial", "null",
                 "-fw_cfg", f"name=opt/testrice/session,file={HERE / 'guest/session'}", *tell("run", name), *tell("wm", "" if "custom" in rice else kind(rice)), *tell("ready", rice["ready"]),
                 *tell("settings", rice.get("settings")), *tell("start", rice.get("start") or (rice.get("wm", "").lower() if kind(rice) == "x11" else "")),
                 *tell("size", size), *tell("layout", layout), *tell("variant", variant), *tell("timezone", timezone())),
-                env=os.environ | {"TMPDIR": str(CACHE)}, start_new_session=True, stderr=open(f"{run}/errors", "w")) as vm:
+                env=os.environ | {"TMPDIR": str(CACHE), "PULSE_PROP": "state.restore-props=false"}, start_new_session=True, stderr=open(f"{run}/errors", "w")) as vm:
             print(f"Opening {whose}. Close the window when you are done.\n"
                   f"  While the mouse is over it, your keys go to it. If it locks itself, the password is rice.\n  {rice.get('hint', 'Its keys are in what its author wrote about it.')}", flush=True)
 
