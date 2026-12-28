@@ -7,6 +7,25 @@
 # From the host, or where guest/byhand left it.
 said() { sudo cat "/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/$1/raw" 2>/dev/null || sudo cat "/etc/testrice/$1" 2>/dev/null; }
 wm=$(said wm) ready=$(said ready) layout=$(said layout) variant=$(said variant) size=$(said size)
+# qemu's window shows 60 pictures a second, on any screen. The machine's screen makes four times as many: the window then
+# always finds one that is fresh, and those it shows lie evenly apart. Of 75 a second it left out every fifth, a stutter.
+rate=240
+
+nudge() {
+  # qemu before 11 looks whether the graphics card has finished a picture only a hundred times a second, and whenever the
+  # machine says something to that card. So it is told an order with nothing in it, a thousand times a second: without
+  # that every picture waits up to a hundredth of a second, with it some 220 a second are made in place of 150.
+  [ -n "$(said nudge)" ] || return 0
+  python3 - <<'END' &
+import ctypes, fcntl, os, struct, time
+card = os.open("/dev/dri/renderD128", os.O_RDWR)
+nothing = ctypes.create_string_buffer(4)
+order = struct.pack("IIQQIiIIIIQQ", 0, 4, ctypes.addressof(nothing), 0, 0, -1, 0, 0, 0, 0, 0, 0)  # struct drm_virtgpu_execbuffer
+while True:
+    fcntl.ioctl(card, 0xC0406442, order)  # DRM_IOCTL_VIRTGPU_EXECBUFFER
+    time.sleep(0.001)
+END
+}
 export XDG_SESSION_TYPE=$([ "$wm" = x11 ] && echo x11 || echo wayland)
 
 # For X11, and for niri wherever a setup leaves the layout open.
@@ -35,24 +54,26 @@ case $wm in
     cat >> "$settings" <<END
 
 hl.config({ input = { kb_layout = '$layout', kb_variant = '$variant' } })
-hl.monitor({ output = "", mode = "$size@75", position = "auto", scale = 1 })
+hl.monitor({ output = "", mode = "$size@$rate", position = "auto", scale = 1 })
 END
     start=$(said start)
+    nudge
     exec ${start:-start-hyprland} ;;
   niri)
     cat >> ~/.config/niri/config.kdl <<END
 
 output "Virtual-1" {
-    mode custom=true "$size@75"
+    mode custom=true "$size@$rate"
     scale 1
 }
 END
+    nudge
     exec niri-session ;;
   x11)
     sudo tee /etc/X11/xorg.conf.d/10-screen.conf >/dev/null <<END
 Section "Monitor"
     Identifier "Virtual-1"
-    $(cvt ${size/x/ } 75 | sed -n 's/Modeline "[^"]*"/Modeline "asked"/p')
+    $(cvt ${size/x/ } $rate | sed -n 's/Modeline "[^"]*"/Modeline "asked"/p')
     Option "PreferredMode" "asked"
 EndSection
 END
@@ -61,15 +82,16 @@ END
 for part in /etc/X11/xinit/xinitrc.d/?*.sh; do . "\$part"; done
 exec $(said start)
 END
+    nudge
     exec startx "$XDG_RUNTIME_DIR/xinitrc" -- vt1 ;;
   wayland)
     # Every one of them takes the size its screen says it is made for. That is the size of qemu's window just then, a small one,
     # so the screen gets a description of its own, which the kernel reads when the driver starts.
-    sudo python3 - "$size" <<'END'
+    sudo python3 - "$size" "$rate" <<'END'
 import pathlib, sys
 width, height = map(int, sys.argv[1].split("x"))
 line, lines = width + 160, height + 60
-clock = next(c for hz in (75, 60, 50, 30, 10) if (c := line * lines * hz // 10000) < 65536)
+clock = next(c for hz in (int(sys.argv[2]), 120, 60, 30, 10) if (c := line * lines * hz // 10000) < 65536)
 timing = clock.to_bytes(2, "little") + bytes([width & 255, 160, width >> 8 << 4, height & 255, 60, height >> 8 << 4, 48, 32, 3 << 4 | 5, 0, 0, 0, 0, 0, 0, 0x1E])
 # Not marked as preferred, which the driver takes only at the window's size; as the only one there is it is used all the same.
 edid = (b"\0" + b"\xff" * 6 + b"\0\x49\x14" + bytes(6) + b"\0\x24\1\3\x80\0\0\x78\0" + bytes(13) + b"\1" * 16 + timing
@@ -85,6 +107,7 @@ card = next(driver.glob("virtio*")).name
 next(pathlib.Path("/sys/class/drm").glob("card*-Virtual-1/status")).write_text("on") # it counts as unplugged until something is drawn
 END
     udevadm settle
+    nudge # after the card is back
     export XKB_DEFAULT_LAYOUT=$layout XKB_DEFAULT_VARIANT=$variant XDG_CURRENT_DESKTOP=$(said desktop)
     exec bash -lc "exec $(said start)" ;;
 esac

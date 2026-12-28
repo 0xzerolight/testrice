@@ -328,6 +328,9 @@ def credit(name):
 def open_desktop(name, image, size, headless):
     rice, whose = RICES[name], credit(name)
     layout, variant = keyboard()
+    # qemu before 11 looks only a hundred times a second whether the graphics card has finished a picture: guest/session keeps it awake.
+    version = re.search(r"version (\d+)", ask("qemu-system-x86_64", "--version"))
+    nudge = "yes" if version and int(version[1]) < 11 else ""
     width, height = size.split("x")
     if headless is None:
         display = "gtk,gl=on,show-menubar=off,grab-on-hover=on,zoom-to-fit=off"
@@ -348,7 +351,7 @@ def open_desktop(name, image, size, headless):
                 "-chardev", f"socket,id=ready,path={run}/ready", "-device", "virtserialport,chardev=ready,name=testrice.ready", "-serial", "null",
                 "-fw_cfg", f"name=opt/testrice/session,file={HERE / 'guest/session'}", *tell("run", name), *tell("wm", "" if "custom" in rice else kind(rice)), *tell("ready", rice["ready"]),
                 *tell("settings", rice.get("settings")), *tell("start", rice.get("start") or (rice.get("wm", "").lower() if kind(rice) == "x11" else "")),
-                *tell("size", size), *tell("layout", layout), *tell("variant", variant), *tell("timezone", timezone())),
+                *tell("size", size), *tell("nudge", nudge), *tell("layout", layout), *tell("variant", variant), *tell("timezone", timezone())),
                 env=os.environ | {"TMPDIR": str(CACHE)}, start_new_session=True, stderr=open(f"{run}/errors", "w")) as vm:
             print(f"Opening {whose}. Close the window when you are done.\n"
                   f"  While the mouse is over it, your keys go to it. If it locks itself, the password is rice.\n  {rice.get('hint', 'Its keys are in what its author wrote about it.')}", flush=True)
