@@ -1,5 +1,5 @@
 """Commands inside a machine that `testrice` has opened, through its guest agent."""
-import base64, json, os, pathlib, shutil, signal, socket, subprocess, tempfile, time
+import base64, json, os, pathlib, shutil, signal, socket, subprocess, sys, tempfile, time
 
 RUN = pathlib.Path(__file__).resolve().parent.parent / "testrice"
 SESSION = ('export XDG_RUNTIME_DIR=/run/user/$(id -u); export WAYLAND_DISPLAY=$(cd $XDG_RUNTIME_DIR; ls -d wayland-? 2>/dev/null | head -1) '
@@ -26,6 +26,7 @@ class Guest:
     def __init__(self, name, card=""):
         """Opens one without a window, drawn on that graphics card."""
         installed(name)
+        signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))  # so that `with` ends the machine then too
         self.dir = pathlib.Path(tempfile.mkdtemp(prefix="testrice-test-"))
         self.t0 = time.time()
         self.p = subprocess.Popen([RUN, name, f"--headless={card}"], env=os.environ | {"XDG_RUNTIME_DIR": str(self.dir)},

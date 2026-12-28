@@ -5,7 +5,7 @@ import argparse, contextlib, difflib, fcntl, functools, hashlib, json, os, pathl
 SELF = pathlib.Path(__file__).resolve()
 HERE = SELF.parent
 CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
-ME = "testrice" if os.path.realpath(shutil.which("testrice") or "") == str(SELF) else sys.argv[0]  # the command as it is typed here
+ME = "testrice" if os.path.realpath(shutil.which("testrice") or "") == str(SELF) else os.path.join(".", sys.argv[0]) if "/" not in sys.argv[0] else sys.argv[0]  # as it is typed here
 ISSUES = "https://github.com/0xzerolight/testrice/issues"
 OFFICIAL = "https://geo.mirror.pkgbuild.com"
 MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kernel.org/archlinux", "https://mirrors.xtom.de/archlinux",
@@ -52,7 +52,7 @@ def ask(*command):
         return ""
 
 
-def check(window):
+def check(window, installing):
     """What this computer lacks, all of it at once and before anything is fetched."""
     lacks = []
     if sys.version_info < (3, 11):
@@ -75,6 +75,8 @@ def check(window):
         lacks.append("/dev/kvm is not yours to use: sudo usermod -aG kvm $USER, then log out and in again.")
     if window and not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
         lacks.append("There is no screen to open a window on: run it in a terminal on your desktop.")
+    if installing and shutil.disk_usage(CACHE).free < 25e9:
+        lacks.append(f"Less than 25 GB are free for {CACHE}; installing needs that much room.")
     if lacks:
         die("this computer is not ready for it yet.\n" + "\n".join(f"  - {l}" for l in lacks))
 
@@ -150,19 +152,18 @@ def tell(key, value):
 
 # ---------------------------------------------------------------- building images
 
-@functools.cache
+@functools.lru_cache(None)
 def mirror():
     """The fastest of a few Arch mirrors from here, good for a day: one can be seventy times as fast as another."""
-    known = CACHE / "mirror"
-    if known.exists() and time.time() - known.stat().st_mtime < 86400:
-        return known.read_text()
-    print("  Arch: looking for a fast mirror", flush=True)
-
     def speed(url):
         got = subprocess.run(["curl", "-sfL", "-m", "2", "-o", os.devnull, "-w", "%{speed_download} %{http_code}", url + "/extra/os/x86_64/extra.files"],
                              capture_output=True, text=True).stdout.split()
         return float(got[0]) if got[1] == "200" else 0.0
 
+    known = CACHE / "mirror"
+    if known.exists() and time.time() - known.stat().st_mtime < 86400 and speed(known.read_text()):
+        return known.read_text()
+    print("  Arch: looking for a fast mirror", flush=True)
     rate, best = max((speed(m), m) for m in MIRRORS)
     if not rate:
         die("no Arch mirror answered. Is this computer online?")
@@ -177,14 +178,14 @@ def fetch_arch():
         return disk
     want = fetched(OFFICIAL + name + ".SHA256", "Arch's checksum").split()[0].decode()
     print("  Arch: fetching it", flush=True)
-    for where in dict.fromkeys([mirror(), OFFICIAL]):
+    for where in (mirror(), OFFICIAL):
         if subprocess.run(["curl", "-fL", "-C", "-", "--retry", "5", "-#", "-o", part, where + name]).returncode == 0:
             with open(part, "rb") as f:
                 if hashlib.file_digest(f, "sha256").hexdigest() == want:
                     part.rename(disk)
                     return disk
             part.unlink()
-    die("Arch could not be fetched. Run this again and it goes on from where it stopped.")
+    die("Arch could not be fetched. Run this again.")
 
 
 def tail(log, lines):
@@ -246,8 +247,6 @@ def ready_image(name, update):
     base, image, rice = CACHE / "base.qcow2", CACHE / f"rice-{name}.qcow2", RICES[name]
     if image.exists() and not update:
         return image
-    if shutil.disk_usage(CACHE).free < 25e9:
-        die(f"less than 25 GB free for {CACHE}; installing needs that much room.")
     with alone("base"):
         if not base.exists():
             for old in CACHE.glob("rice-*.qcow2"):  # layers over a base that is gone
@@ -348,14 +347,15 @@ def listing():
 
 def remove(name):
     image = CACHE / f"rice-{name}.qcow2"
-    if not image.exists():
+    files = [f for f in (image, image.with_suffix(".part"), image.with_suffix(".log")) if f.exists()]  # .part: of an installation that was killed
+    if not files:
         die(f"{name} is not installed.")
     if subprocess.run(["pgrep", "-f", f"^qemu-system-x86_64 .*file={re.escape(str(image))},"], stdout=subprocess.DEVNULL).returncode == 0:
         die(f"{name} is open. Close its window first.")
     with alone(name, f"{name} is being installed just now. Stop that first, with Ctrl+C where it runs."):
-        size = gigabytes(image)
-        for file in (image, image.with_suffix(".log")):
-            file.unlink(missing_ok=True)
+        size = gigabytes(*files)
+        for file in files:
+            file.unlink()
     print(f"{RICES[name]['title']} is removed, {size} freed.")
     if not list(CACHE.glob("rice-*.qcow2")):
         print(f"What the setups share is still there, {gigabytes(*CACHE.rglob('*'))}. To remove that too:  rm -r {CACHE}")
@@ -385,10 +385,10 @@ def main():
         die("--size is WIDTHxHEIGHT, such as 1920x1080.")
     for end in (signal.SIGTERM, signal.SIGHUP):  # so that a machine never outlives the command that opened it
         signal.signal(end, lambda *a: sys.exit(1))
-    check(window=not args.update and args.headless is None)
     CACHE.mkdir(parents=True, exist_ok=True)
-    rice = RICES[args.rice]
-    if args.update or not (CACHE / f"rice-{args.rice}.qcow2").exists():
+    rice, installing = RICES[args.rice], args.update or not (CACHE / f"rice-{args.rice}.qcow2").exists()
+    check(not args.update and args.headless is None, installing)
+    if installing:
         then = ", ".join([f"about {rice['minutes']} min"] * ("minutes" in rice) + ["then it opens by itself"] * (not args.update))
         print(f"Installing {rice['title']} by {rice['author']}, the way its author says." + (f" {then[0].upper()}{then[1:]}." if then else ""))
         if not (CACHE / "base.qcow2").exists():

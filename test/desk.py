@@ -93,6 +93,7 @@ class Desk:
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="testrice-desk-"))
         self.running = []
         atexit.register(self.close)
+        signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))  # which Python would otherwise die of without closing anything
         config, programs = self.tmp / "config", self.tmp / "bin"
         config.mkdir()
         programs.mkdir()
