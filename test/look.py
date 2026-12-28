@@ -3,19 +3,21 @@
 
     python3 test/look.py [NAME ...]
 
-For each setup: test/out/NAME.jpg, the desktop and then one picture per key, and what the setup itself complains about.
-At the end it says whether anything was left running or changed in your own configuration."""
+A setup that is not installed is installed first. For each: test/out/NAME.jpg, the desktop and then one picture per key,
+and what the setup itself complains about. At the end it says whether anything was left running or behind, or changed in
+your own configuration; that, or a desktop that did not come up, fails it. Whether a desktop looks right, only the pictures say."""
 import hashlib, json, os, pathlib, subprocess, sys, time
 
 sys.dont_write_bytecode = True
 from PIL import Image
 from desk import Desk
-from guest import Guest
+from guest import Guest, installed
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "out"
 RICES = HERE.parent / "rices"
-COMPLAINTS = {"hyprland": "hyprctl configerrors", "niri": "niri validate 2>&1 | tail -3", "x11": "true"}
+COMPLAINTS = {"hyprland": "hyprctl configerrors", "niri": "niri validate 2>&1 | tail -3"}
+CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
 
 
 def mine():
@@ -29,33 +31,30 @@ def mine():
 def look(name):
     rice = json.loads((RICES / name / "rice.json").read_text())
     desk = Desk()
-    try:
-        i = desk.input
-        i.type(f"testrice {name}")
-        t0 = time.time()
-        i.tap("\n")
-        desk.wait(lambda: "The desktop is up" in desk.says(), f"{name} to come up", 90)
-        up = time.time() - t0
-        i.go(820, 480)
-        time.sleep(6)
-        pictures = [desk.shot()[:950]]
-        for keys in rice["try"]:
-            if keys.startswith("hold "):  # a button on a welcome screen, which may still be drawing itself
-                time.sleep(6)
-                i.go(*map(int, keys.split()[1:]))
-                i.click(hold=3)
-            else:
-                i.tap(*keys.split("+"))
-            time.sleep(3)
-            pictures.append(desk.shot()[:950])
-        sheet = Image.new("RGB", (2 * 960, (len(pictures) + 1) // 2 * 556))
-        for n, picture in enumerate(pictures):
-            sheet.paste(Image.fromarray(picture).resize((960, 556)), (n % 2 * 960, n // 2 * 556))
-        sheet.save(OUT / f"{name}.jpg", quality=88)
-        said = Guest.at(desk.sockets()).sh(COMPLAINTS.get(rice["wm"], "true") + "; systemctl --failed --no-legend; systemctl --user --failed --no-legend; free -m | awk '/Mem/{print $3\" MB used\"}'")
-        print(f"{name}: up after {up:.0f} s\n{said.strip()}\n", flush=True)
-    finally:
-        desk.close()
+    i = desk.input
+    i.type(f"testrice {name}")
+    t0 = time.time()
+    i.tap("\n")
+    desk.wait(lambda: "The desktop is up" in desk.says(), f"{name} to come up", 90)
+    up = time.time() - t0
+    i.go(820, 480)
+    time.sleep(6)
+    pictures = [desk.shot()[:950]]
+    for keys in rice.get("try", []):
+        if keys.startswith("hold "):  # a button on a welcome screen, which may still be drawing itself
+            time.sleep(6)
+            i.go(*map(int, keys.split()[1:]))
+            i.click(hold=3)
+        else:
+            i.tap(*keys.split("+"))
+        time.sleep(3)
+        pictures.append(desk.shot()[:950])
+    sheet = Image.new("RGB", (2 * 960, (len(pictures) + 1) // 2 * 556))
+    for n, picture in enumerate(pictures):
+        sheet.paste(Image.fromarray(picture).resize((960, 556)), (n % 2 * 960, n // 2 * 556))
+    sheet.save(OUT / f"{name}.jpg", quality=88)
+    said = Guest.at(desk.tmp).sh(COMPLAINTS.get(rice["wm"].lower(), "true") + "; systemctl --failed --no-legend; systemctl --user --failed --no-legend; free -m | awk '/Mem/{print $3\" MB used\"}'")
+    print(f"{name}: up after {up:.0f} s\n{said.strip()}\n", flush=True)
 
 
 if __name__ == "__main__":
@@ -64,10 +63,24 @@ if __name__ == "__main__":
     if names[0] == "--one":
         look(names[1])
     else:
-        before = mine()  # three at a time: each takes up to 6 GB
-        for some in range(0, len(names), 3):
-            for one in [subprocess.Popen([sys.executable, __file__, "--one", n]) for n in names[some:some + 3]]:
-                one.wait()
-        left = subprocess.run(["pgrep", "-fc", "^qemu-system.*name=opt/testrice/run"], capture_output=True, text=True).stdout.strip()
-        cache = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice/throwaway"
-        print(f"left behind: {left} machines, {len(list(cache.iterdir()))} files; own configuration {'untouched' if mine() == before else 'CHANGED'}")
+        for name in names:
+            installed(name)
+            (OUT / f"{name}.jpg").unlink(missing_ok=True)
+
+        def there():
+            """The machines that run, and the files in testrice's folder."""
+            return subprocess.run(["pgrep", "-f", "^qemu-system.*name=opt/testrice/run"], capture_output=True, text=True).stdout.split(), sorted(p.name for p in CACHE.iterdir())
+
+        before, was, failed = mine(), there(), []
+        for some in range(0, len(names), 3):  # three at a time: each takes up to 6 GB
+            for name, one in [(n, subprocess.Popen([sys.executable, __file__, "--one", n])) for n in names[some:some + 3]]:
+                failed += [name] * bool(one.wait())
+        left = lambda: [len(set(now) - set(then)) for now, then in zip(there(), was)]
+        for _ in range(20):  # a machine takes a moment to end after its window
+            if not left()[0]:
+                break
+            time.sleep(0.5)
+        machines, files = left()
+        changed = mine() != before
+        print(f"left behind: {machines} machines, {files} files; own configuration {'CHANGED' if changed else 'untouched'}" + (f"; FAILED: {', '.join(failed)}" if failed else ""))
+        sys.exit(bool(machines or files or changed or failed))

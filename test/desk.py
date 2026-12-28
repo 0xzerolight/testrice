@@ -2,7 +2,7 @@
 
 Keys go in through that KWin's fake input and pictures come out through its screenshots, so what is
 measured is the window a person gets, drawn by the graphics card, and not a picture made by the guest."""
-import os, pathlib, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time
+import atexit, os, pathlib, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time
 
 import dbus
 import numpy as np
@@ -11,7 +11,7 @@ from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
 KEY = {c: 16 + i for i, c in enumerate("qwertyuiop[]\n asdfghjkl;'  \\zxcvbnm,./") if c != " "}
 KEY |= {str((i + 1) % 10): 2 + i for i in range(10)}
-KEY |= {" ": 57, "-": 12, "esc": 1, "ctrl": 29, "alt": 56, "shift": 42, "super": 125, "tab": 15, "f4": 62, "enter": 28, "space": 57, "right": 106, "left": 105}
+KEY |= {" ": 57, "-": 12, "esc": 1, "ctrl": 29, "alt": 56, "shift": 42, "super": 125, "tab": 15, "f1": 59, "enter": 28, "space": 57}
 
 
 class FakeInput:
@@ -85,11 +85,14 @@ class FakeInput:
 
 
 class Desk:
-    """The window is `size` large; the terminal lies below it."""
+    """Room for the window of a machine, 1600 x 900, with the terminal below it. It closes when the script ends, however that happens."""
 
-    def __init__(self, size=(1600, 900), terminal=200, font=20, **extra):
+    def __init__(self, terminal=200, font=20):
+        size = (1600, 900)
         self.size = (size[0] + 40, size[1] + terminal + 60)
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="testrice-desk-"))
+        self.running = []
+        atexit.register(self.close)
         config, programs = self.tmp / "config", self.tmp / "bin"
         config.mkdir()
         programs.mkdir()
@@ -99,25 +102,24 @@ class Desk:
             "[General]\ncount=2\nrules=1,2\n" + rule.format(n=1, cls="kitty", x=20, y=size[1] + 50) + "noborder=true\nnoborderrule=2\n"
             f"size={size[0]},{terminal}\nsizerule=2\n" + rule.format(n=2, cls="qemu", x=20, y=8))
         keep = ("PATH", "XDG_CACHE_HOME", "HOME", "LANG", "USER")
-        cache = os.environ.get("XDG_CACHE_HOME", str(pathlib.Path.home() / ".cache"))
         env = {k: os.environ[k] for k in keep if k in os.environ} | dict(XDG_RUNTIME_DIR=str(self.tmp), XDG_CONFIG_HOME=str(config), XDG_CONFIG_DIRS="/etc/xdg")
-        self.bus = subprocess.Popen(["dbus-daemon", f"--config-file={HERE}/bus.conf", "--nofork", "--print-address"], env=env, stdout=subprocess.PIPE, text=True)
-        self.address = address = self.bus.stdout.readline().strip()
-        env["DBUS_SESSION_BUS_ADDRESS"] = address
-        self.kwin = subprocess.Popen(
+        bus = subprocess.Popen(["dbus-daemon", f"--config-file={HERE}/bus.conf", "--nofork", "--print-address"], env=env, stdout=subprocess.PIPE, text=True)
+        self.running.append(bus)
+        address = env["DBUS_SESSION_BUS_ADDRESS"] = bus.stdout.readline().strip()
+        self.running.append(subprocess.Popen(
             ["kwin_wayland", "--virtual", "--width", str(self.size[0]), "--height", str(self.size[1]), "--no-lockscreen", "--socket", "desk"],
             env=env | dict(XDG_CACHE_HOME=str(self.tmp / "cache"), KWIN_WAYLAND_NO_PERMISSION_CHECKS="1", KWIN_SCREENSHOT_NO_PERMISSION_CHECKS="1"),
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         self.wait(lambda: (self.tmp / "desk").exists(), "KWin")
         connection = dbus.bus.BusConnection(address)
         self.wait(lambda: connection.name_has_owner("org.kde.KWin"), "KWin's bus name")
         self.shooter = dbus.Interface(connection.get_object("org.kde.KWin", "/org/kde/KWin/ScreenShot2"), "org.kde.KWin.ScreenShot2")
-        self.terminal = subprocess.Popen(
+        self.running.append(subprocess.Popen(
             ["kitty", "--config=NONE", f"--override=font_size={font}", "--override=background=#14161b", "--override=window_padding_width=8", "--override=cursor_blink_interval=0", "--override=update_check_interval=0",
              "--override=allow_remote_control=socket-only", f"--listen-on=unix:{self.tmp}/terminal",
              "bash", "--norc", "--noprofile"],
             cwd="/", start_new_session=True, stderr=subprocess.DEVNULL,
-            env=env | dict(WAYLAND_DISPLAY="desk", XDG_CACHE_HOME=cache, PS1="$ ", **extra, PATH=f"{programs}:{env['PATH']}", TMPDIR=str(self.tmp), XDG_CURRENT_DESKTOP=os.environ.get("XDG_CURRENT_DESKTOP", "")))
+            env=env | dict(WAYLAND_DISPLAY="desk", PS1="$ ", PATH=f"{programs}:{env['PATH']}", TMPDIR=str(self.tmp), XDG_CURRENT_DESKTOP=os.environ.get("XDG_CURRENT_DESKTOP", ""))))
         time.sleep(2.5)
         self.input = FakeInput(self.tmp / "desk")
 
@@ -129,7 +131,7 @@ class Desk:
                 sys.exit(f"gave up waiting for {what}")
             time.sleep(0.05)
 
-    def shot(self, x=0, y=0, w=None, h=None, cursor=True):
+    def shot(self):
         r, wr = os.pipe()
         chunks = []
 
@@ -137,11 +139,13 @@ class Desk:
             with os.fdopen(r, "rb") as f:
                 chunks.append(f.read())
 
-        t = threading.Thread(target=drain)
+        t = threading.Thread(target=drain, daemon=True)
         t.start()
-        info = self.shooter.CaptureArea(x, y, dbus.UInt32(w or self.size[0]), dbus.UInt32(h or self.size[1]),
-                                        dbus.Dictionary({"include-cursor": cursor}, signature="sv"), dbus.types.UnixFd(wr))
-        os.close(wr)
+        try:
+            info = self.shooter.CaptureArea(0, 0, dbus.UInt32(self.size[0]), dbus.UInt32(self.size[1]),
+                                            dbus.Dictionary({"include-cursor": True}, signature="sv"), dbus.types.UnixFd(wr))
+        finally:
+            os.close(wr)
         t.join()
         a = np.frombuffer(chunks[0], np.uint8).reshape(int(info["height"]), int(info["stride"]) // 4, 4)
         return a[:, : int(info["width"]), 2::-1]
@@ -153,15 +157,12 @@ class Desk:
         """The text in the terminal."""
         return subprocess.run(["kitty", "@", "--to", f"unix:{self.tmp}/terminal", "get-text", "--extent=all"], capture_output=True, text=True).stdout
 
-    def sockets(self):
-        """The folder with the control socket of the machine that was opened last."""
-        return max(self.tmp.glob("testrice-*/"), key=lambda p: p.stat().st_mtime, default=None)
-
     def close(self):
-        for p in (self.terminal, self.kwin, self.bus):
+        for p in reversed(self.running):  # the terminal first, and with it the testrice inside
             try:
-                os.killpg(p.pid, signal.SIGTERM) if p is self.terminal else p.terminate()
+                os.killpg(p.pid, signal.SIGTERM) if p.pid == os.getpgid(p.pid) else p.terminate()
                 p.wait(8)
             except (subprocess.TimeoutExpired, ProcessLookupError):
                 p.kill()
+        self.running.clear()
         shutil.rmtree(self.tmp, ignore_errors=True)

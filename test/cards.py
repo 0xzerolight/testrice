@@ -7,7 +7,7 @@ from guest import Guest
 
 for card in sorted(glob.glob("/dev/dri/renderD*")):
     for name in ("end-4", "caelestia"):
-        with Guest(name, "--rendernode", card) as g:
+        with Guest(name, card) as g:
             up = g.wait()
             g.sh("pacman -Sy --noconfirm --needed weston mesa-utils", user="root")
             drawn = re.search(r"renderer: (.*)", g.sh("eglinfo -B -p wayland | grep -m1 'ES profile renderer'"))[1]

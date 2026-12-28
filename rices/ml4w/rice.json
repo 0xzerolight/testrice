@@ -3,12 +3,11 @@
   "author": "Stephan Raabe",
   "look": "A friendly full desktop: bar, dock, a settings app for everything, colours from the wallpaper",
   "repo": "https://github.com/mylinuxforwork/dotfiles",
-  "wm": "hyprland",
+  "wm": "Hyprland",
   "ready": "waybar|quickshell",
   "settings": ".config/hypr/custom.lua",
   "hint": "Super+Ctrl+Enter opens the launcher, Super+Enter a terminal, Super+W the wallpapers, Super+Ctrl+S the sidebar.",
   "try": ["super+ctrl+enter", "esc", "super+w", "esc", "super+enter", "super+ctrl+s"],
   "steps": ["bash <(curl -s https://ml4w.com/os/stable)"],
-  "minutes": 3,
-  "pace": [18200, 19195, 21901, 30395, 34939, 39323, 43815, 61105, 106030, 140912]
+  "minutes": 3
 }

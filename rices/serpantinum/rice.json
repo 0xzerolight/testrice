@@ -3,12 +3,11 @@
   "author": "ilyamiro",
   "look": "Dark and animated: a wallpaper carousel, a music player and a calendar that drop in at a key",
   "repo": "https://github.com/ilyamiro/serpantinum",
-  "wm": "hyprland",
+  "wm": "Hyprland",
   "ready": "serpantinum|quickshell|qs",
   "settings": ".config/hypr/config/settings.lua",
   "hint": "Hold the button on the welcome screen first. Super+D opens the launcher, Super+Enter a terminal, Super+W the wallpapers, Super+M the music, Super+S the calendar, Super+H the settings.",
   "try": ["hold 820 738", "super+h", "super+d", "esc", "super+w", "super+w", "super+m", "super+m", "super+s", "super+s", "super+enter"],
   "steps": ["curl -fsSL https://install.serpantinum.dev | bash"],
-  "minutes": 4,
-  "pace": [998, 998, 998, 998, 998, 3836, 21259, 23154, 23320, 25035]
+  "minutes": 4
 }

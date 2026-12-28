@@ -6,19 +6,30 @@ SESSION = ('export XDG_RUNTIME_DIR=/run/user/$(id -u); export WAYLAND_DISPLAY=$(
            'HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr 2>/dev/null | head -1) DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus\n')
 
 
+def installed(name):
+    """Installs a setup that is not installed yet: that takes longer than any test waits for a desktop."""
+    cache = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
+    if not (cache / f"rice-{name}.qcow2").exists():
+        subprocess.run([RUN, name, "--update"], check=True)
+
+
 class Guest:
+    """The machine `testrice` has open under the folder `dir`: it puts its socket into a folder of its own in XDG_RUNTIME_DIR."""
+
     @classmethod
     def at(cls, folder):
-        """One that is open already, by the folder with its socket."""
+        """One that is open already."""
         g = cls.__new__(cls)
         g.dir = folder
         return g
 
-    def __init__(self, name, *options):
-        """Opens one without a window."""
+    def __init__(self, name, card=""):
+        """Opens one without a window, drawn on that graphics card."""
+        installed(name)
         self.dir = pathlib.Path(tempfile.mkdtemp(prefix="testrice-test-"))
         self.t0 = time.time()
-        self.p = subprocess.Popen([RUN, name, "--headless", self.dir, *options], stdout=open(self.dir / "said", "w"), stderr=subprocess.STDOUT)
+        self.p = subprocess.Popen([RUN, name, f"--headless={card}"], env=os.environ | {"XDG_RUNTIME_DIR": str(self.dir)},
+                                  stdout=open(self.dir / "said", "w"), stderr=subprocess.STDOUT)
 
     def wait(self, seconds=180):
         """Until the desktop reports itself; gives the seconds since the command."""
@@ -31,7 +42,7 @@ class Guest:
     def sh(self, script, user="rice", timeout=600):
         """Runs a script in the desktop's session and gives what it printed."""
         s = socket.socket(socket.AF_UNIX)
-        s.connect(str(self.dir / "agent"))
+        s.connect(str(next(self.dir.glob("testrice-*/agent"))))
         a = s.makefile("rw")
 
         def agent(what, **args):
