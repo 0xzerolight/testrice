@@ -20,15 +20,34 @@ else
 fi
 cat <<'END'
 
-A Hyprland setup needs a hyprland.lua; one with only hyprland.conf no longer runs on Arch.
+A Hyprland setup needs a ~/.config/hypr/hyprland.lua; one with only hyprland.conf no longer runs on Arch.
+The screen is called Virtual-1.
 
   exit      opens the desktop
   giveup    throws it away
 
 END
 
-# Many installers restart at the end, and that would be the end of the machine.
-sudo systemctl mask --quiet --runtime reboot.target
+# Many installers restart at the end, and that would be the end of the machine: here a restart only says what comes next,
+# and asks for no password, as at a real computer.
+sudo mkdir -p /run/systemd/system /run/polkit-1/rules.d
+sudo tee /run/systemd/system/reboot.target >/dev/null <<'END'
+[Unit]
+DefaultDependencies=no
+StopWhenUnneeded=yes
+Wants=no-restart.service
+END
+# Not StandardOutput=tty: systemd then asks the terminal what it is, and the answer lands in the shell as if typed.
+sudo tee /run/systemd/system/no-restart.service >/dev/null <<'END'
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/echo "No restart needed here. When it is installed, type exit."
+StandardOutput=file:/dev/hvc0
+END
+sudo tee /run/polkit-1/rules.d/testrice.rules >/dev/null <<'END'
+polkit.addRule(function(action) { if (action.id.startsWith("org.freedesktop.login1.reboot")) return "yes" })
+END
+sudo systemctl daemon-reload
 
 desktops() { # what can be started: one a line, as WM|COMMAND|DESKTOP NAMES|NAME
   local file wm start program

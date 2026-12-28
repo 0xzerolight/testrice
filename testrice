@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """testrice: open someone else's desktop in a throwaway window.   testrice end-4   (see README.md)"""
-import argparse, contextlib, difflib, fcntl, functools, hashlib, json, os, pathlib, re, shlex, shutil, signal, socket, subprocess, sys, tempfile, threading, time, urllib.parse
+import argparse, contextlib, difflib, fcntl, functools, hashlib, json, os, pathlib, queue, re, shlex, shutil, signal, socket, subprocess, sys, tempfile, termios, threading, time, urllib.parse
 
 SELF = pathlib.Path(__file__).resolve()
 HERE = SELF.parent
@@ -52,6 +52,7 @@ def named(text):
     if text.startswith(("/", "./", "../")) or os.path.isdir(text):
         return os.path.abspath(text)
     text = re.sub(r"[?#].*", "", text)
+    text = re.sub(r"/(tree|-/tree|src/branch)/(main|master)/?$", "", text)  # as copied from the browser
     text = re.sub(r"^((https?://)?(www\.)?github\.com/|git@github\.com:)", "", text).rstrip("/").removesuffix(".git")
     return text if re.fullmatch(r"https?://[^\s/]+/\S+|[\w.-]+/[\w.-]+(/\S+)?", text, re.ASCII) else None
 
@@ -220,6 +221,35 @@ def gigabytes(*files):
     return f"{sum(f.stat().st_blocks for f in files if f.exists()) * 512 / 1e9:.1f} GB"
 
 
+@contextlib.contextmanager
+def handed_over():
+    """This terminal as the machine needs it. The machine ends its lines itself: done a second time here, full-screen installers are a jumble."""
+    ours = termios.tcgetattr(0)
+    termios.tcsetattr(0, termios.TCSANOW, [ours[0], ours[1] & ~termios.ONLCR, *ours[2:]])
+    try:
+        yield
+    finally:
+        termios.tcsetattr(0, termios.TCSANOW, ours)
+
+
+def pass_on(pipe):
+    """What the machine says, to this terminal at the terminal's own pace. qemu throws away what is not taken at once, and
+    a picture cut short leaves the terminal waiting for the rest of it."""
+    fcntl.fcntl(pipe, fcntl.F_SETPIPE_SZ, 1 << 20)
+    said = queue.SimpleQueue()
+
+    def listen():
+        while some := os.read(pipe.fileno(), 1 << 20):
+            said.put(some)
+        said.put(None)
+
+    threading.Thread(target=listen, daemon=True).start()
+    with open(os.ttyname(1), "wb") as terminal:  # opened anew, because qemu makes the one we have refuse to wait
+        while some := said.get():
+            terminal.write(some)
+            terminal.flush()
+
+
 def build(target, below, what, usual, *extra, by_hand=False):
     """Boots a copy-on-write layer over `below`, lets the guest install into it, keeps it if that went well.
     By hand: this terminal is the machine's until it ends, and what others downloaded is there to read only, because
@@ -234,11 +264,13 @@ def build(target, below, what, usual, *extra, by_hand=False):
             print("  Starting the machine.", flush=True)
             window = shutil.get_terminal_size()
             extra += ("-device", "virtio-serial-pci", "-chardev", "stdio,id=terminal,signal=off", "-device", "virtconsole,chardev=terminal",
-                      *tell("terminal", f"rows {window.lines} cols {window.columns}"))
-        with boot(qemu("testrice, building", part, "-display", "none", "-vga", "none", "-serial", "null", "-serial", f"file:{log}", *tell("mirror", fast),
+                      *tell("terminal", f"rows {window.lines} cols {window.columns}"),
+                      "-device", "virtio-gpu-gl-pci")  # nothing shows on it, but installers look what the graphics card can do
+        with handed_over() if by_hand else contextlib.nullcontext(), boot(qemu("testrice, building", part, "-display", "egl-headless" if by_hand else "none", "-vga", "none", "-serial", "null", "-serial", f"file:{log}", *tell("mirror", fast),
                        "-virtfs", f"local,path={HERE},mount_tag=testrice,security_model=none,readonly=on",
-                       "-virtfs", f"local,path={CACHE / 'pkg'},mount_tag=pkg,security_model=none{',readonly=on' if by_hand else ''}", *extra), stdin=None if by_hand else subprocess.DEVNULL) as vm:
+                       "-virtfs", f"local,path={CACHE / 'pkg'},mount_tag=pkg,security_model=none{',readonly=on' if by_hand else ''}", *extra), **{"stdout": subprocess.PIPE} if by_hand else {"stdin": subprocess.DEVNULL}) as vm:
             if by_hand:
+                pass_on(vm.stdout)
                 vm.wait()
             while vm.poll() is None:
                 time.sleep(1)
