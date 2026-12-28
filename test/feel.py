@@ -89,10 +89,10 @@ def feel(name):
     shim.write_text(SHIM.format(qemu=shutil.which("qemu-system-x86_64"), log=desk.tmp))
     shim.chmod(0o755)
     i = desk.input
-    i.type(f"testrice {name}")
+    i.type(f"testrice {name} --size 1600x900")
     t0 = time.time()
     i.tap("\n")
-    desk.wait(lambda: "The desktop is up" in desk.says(), f"{name} to come up", 90)
+    desk.wait(lambda: "Up in " in desk.says(), f"{name} to come up", 90)
     print(f"{name}: up after {time.time() - t0:.0f} s", flush=True)
     i.go(820, 480)
     time.sleep(8)

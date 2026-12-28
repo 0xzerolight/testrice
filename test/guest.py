@@ -34,7 +34,7 @@ class Guest:
 
     def wait(self, seconds=180):
         """Until the desktop reports itself; gives the seconds since the command."""
-        while "The desktop is up" not in (said := (self.dir / "said").read_text()):
+        while "Up in " not in (said := (self.dir / "said").read_text()):
             if self.p.poll() is not None or time.time() - self.t0 > seconds:
                 raise SystemExit("the desktop did not come up:\n" + said)
             time.sleep(0.1)

@@ -37,7 +37,7 @@ Larger: <a href="assets/clip.mp4">clip.mp4</a>. Waiting for a desktop to start p
 | `serpantinum` | Dark and animated: a wallpaper carousel, a music player and a calendar that drop in at a key | [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro | Hyprland | 4 min | 2.3 GB |
 | `yami` | Pixel art: every edge, letter and icon drawn in whole pixels | [Yami](https://github.com/Trendorin/yami) by Trendorin | niri | 2 min | 2.0 GB |
 
-Every setup is its author's work, installed the way its author says. When you close one, testrice prints the author's steps for installing it for real.
+Every setup is its author's work, installed the way its author says. When you close one, testrice prints its link.
 
 ## Installation
 
@@ -94,7 +94,7 @@ A folder is copied into the machine and never changed: a way to try your own set
 <details>
 <summary><strong>Disk space and memory</strong></summary>
 
-Everything is in `~/.cache/testrice/`; the list says how much that is and how to remove it. Downloaded and compiled packages are in `pkg/` there, which can go at any time.
+Everything is in `~/.cache/testrice/`; the list says how much that is. Downloaded and compiled packages are in `pkg/` there, which can go at any time.
 
 While open, a machine may use up to 6 GB of memory and 8 cores.
 
@@ -123,7 +123,7 @@ Contributions of any kind are welcome, a new setup most of all.
 
 1. Copy a folder in `rices/`. `install.sh` holds the author's steps. They run as an ordinary user with sudo and `yay`, on a plain Arch with Hyprland, or with the X server for a setup on X11. Nobody is at the keyboard: give the installer its answers, as the others do, or press the keys of a full-screen menu with `guest/press`. The first command that fails ends it.
 2. Fill in `rice.json`; testrice says which field is missing or misspelt.
-   - `title`, `author`, `repo`, `steps`: the credit and the author's own steps, printed on closing. `look`: a line for the list.
+   - `title`, `author`, `repo`: the credit, printed on closing. `steps`: the author's own steps. `look`: a line for the table above.
    - `wm`: the window manager as it is written: `Hyprland`, `niri`, or any on X11.
    - `ready`: what is on the screen once the desktop is there, by name: a pattern for what `hyprctl layers`, `niri msg layers` or `xwininfo -root -tree` print.
    - `hint`: the keys to tell people.

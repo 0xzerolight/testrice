@@ -86,7 +86,7 @@ def install(folder, choice):
     number = re.findall(rf"(\d)  .*{choice}", t.text)[-1]
     t.type(number)
     t.until("Saving")
-    t.until("is up to date. Open")
+    t.until("installed in")
     t.end()
 
 
@@ -103,7 +103,7 @@ def sway(folder):
     install(folder, "Sway")
     desk = Desk()
     subprocess.run(["kitty", "@", "--to", f"unix:{desk.tmp}/terminal", "send-text", f"testrice '{folder}' --size 1280x800\\r"], check=True)
-    desk.wait(lambda: "The desktop is up" in desk.says(), "Sway to come up", 90)
+    desk.wait(lambda: "Up in " in desk.says(), "Sway to come up", 90)
     time.sleep(3)
     got = Guest.at(desk.tmp).sh("swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.* -t get_outputs --raw")
     desk.still(HERE / "out/custom.png")

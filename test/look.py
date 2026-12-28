@@ -40,7 +40,7 @@ def look(name):
     i.type(f"testrice {name} --size 1600x900")
     t0 = time.time()
     i.tap("\n")
-    desk.wait(lambda: "The desktop is up" in desk.says(), f"{name} to come up", 90)
+    desk.wait(lambda: "Up in " in desk.says(), f"{name} to come up", 90)
     up = time.time() - t0
     i.go(820, 480)
     time.sleep(6)
