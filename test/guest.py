@@ -1,5 +1,5 @@
 """Commands inside a machine that `testrice` has opened, through its guest agent."""
-import base64, json, os, pathlib, shutil, signal, socket, subprocess, sys, tempfile, time
+import base64, json, os, pathlib, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.parse
 
 RUN = pathlib.Path(__file__).resolve().parent.parent / "testrice"
 SESSION = ('export XDG_RUNTIME_DIR=/run/user/$(id -u); export WAYLAND_DISPLAY=$(cd $XDG_RUNTIME_DIR; ls -d wayland-? 2>/dev/null | head -1) '
@@ -9,7 +9,7 @@ SESSION = ('export XDG_RUNTIME_DIR=/run/user/$(id -u); export WAYLAND_DISPLAY=$(
 def installed(name):
     """Installs a setup that is not installed yet: that takes longer than any test waits for a desktop."""
     cache = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
-    if not (cache / f"rice-{name}.qcow2").exists():
+    if not (cache / f"rice-{urllib.parse.quote(name, safe='')}.qcow2").exists():
         subprocess.run([RUN, name, "--update"], check=True)
 
 
