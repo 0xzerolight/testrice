@@ -35,7 +35,7 @@ Larger: <a href="assets/clip.mp4">clip.mp4</a>. Waiting for a desktop to start p
 | `noctalia` | Calm and rounded, on a desktop whose windows sit side by side on an endless strip | [Noctalia](https://github.com/noctalia-dev/noctalia) by the Noctalia team | niri | 1 min | 0.6 GB |
 | `nscde` | A Unix workstation from 1995, working today: the CDE desktop with its front panel | [NsCDE](https://github.com/NsCDE/NsCDE) by Hegel3DReloaded | FVWM, X11 | 3 min | 0.5 GB |
 | `serpantinum` | Dark and animated: a wallpaper carousel, a music player and a calendar that drop in at a key | [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro | Hyprland | 4 min | 2.3 GB |
-| `yami` | Pixel art: every edge, letter and icon drawn in whole pixels | [Yami](https://github.com/Trendorin/yami) by Trendorin | niri | 3 min | 2.2 GB |
+| `yami` | Pixel art: every edge, letter and icon drawn in whole pixels | [Yami](https://github.com/Trendorin/yami) by Trendorin | niri | 2 min | 2.0 GB |
 
 Every setup is its author's work, installed the way its author says. When you close one, testrice prints the author's steps for installing it for real.
 
