@@ -1,11 +1,17 @@
 #!/bin/bash
 # Installs one setup, as an ordinary user with sudo, the way its author expects. Read from the host at every build.
 set -euo pipefail
-name=$(sudo cat /sys/firmware/qemu_fw_cfg/by_name/opt/testrice/build/raw)
+said() { sudo cat "/sys/firmware/qemu_fw_cfg/by_name/opt/testrice/$1/raw"; }
+name=$(said build)
 sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000 pkg /run/pkg
 sudo bash /run/testrice/guest/mirror
-until curl -sfo /dev/null https://archlinux.org; do sleep 1; done
-sudo pacman -Syu --noconfirm
+# The network needs a moment after the start. Five minutes without the mirrors is the end, with pacman's own words in the log.
+timeout 300 bash -c 'until sudo pacman -Sy; do sleep 1; done'
+sudo pacman -Su --noconfirm
+# What guest/session starts an X11 setup with, and asks what is on its screen.
+[ "$(said wm)" != x11 ] || sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo
+# chsh asks for a password that sudo does not need, and an installer that changes the shell would wait for it.
+sudo sed -i '1a auth sufficient pam_permit.so' /etc/pam.d/chsh
 # Ninja starts ten compilers at once here and Quickshell's largest take 1 GB each: more than the machine's 6 GB,
 # and the kernel then kills one. Swap in the image, for the time of the installation only, holds the rest.
 sudo btrfs filesystem mkswapfile --size 8g /swap/build

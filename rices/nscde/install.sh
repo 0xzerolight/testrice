@@ -1,5 +1,5 @@
-# The author's step, the screen saver it wants to start, and the X server it runs on.
-sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo xorg-server-xvfb xorg-fonts-75dpi xorg-fonts-100dpi
+# The author's step, the screen saver it wants to start, and its fonts.
+sudo pacman -S --noconfirm --needed xorg-server-xvfb xorg-fonts-75dpi xorg-fonts-100dpi
 yay -S --noconfirm --needed nscde xscreensaver
 # Its first start asks a dozen questions in a terminal; Enter takes the author's answer to each. Here on a screen nobody sees.
 Xvfb :9 -screen 0 1600x900x24 &
