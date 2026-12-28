@@ -66,7 +66,7 @@ testrice runs without root. Where your computer keeps it from starting (an Ubunt
 ./testrice end-4      # opens one
 ```
 
-**The first time** it builds passt, fetches Arch (0.6 GB) and installs the setup the way its author says; then the desktop opens by itself. The table says how long that takes on a fast line. What one setup downloads or compiles is there for the next. From then on a setup is up in about fifteen seconds.
+**The first time** it builds passt, fetches Arch (0.6 GB) and installs the setup the way its author says; then the desktop opens by itself. The table says how long that takes on a fast line. What one setup downloads or compiles is there for the next. From then on a setup is up in ten to fifteen seconds.
 
 **You then see** a small window, then the desktop, 1600 x 900. The terminal says which keys to try and when it is up. While the mouse is over the window your keys go to it, Super and Alt+Tab included; move the mouse out and they are yours again. Every start is the first one, so a setup that greets you greets you each time.
 

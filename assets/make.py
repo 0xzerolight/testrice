@@ -66,7 +66,8 @@ def main():
         i.go(w - 38, 46, 0.5), i.go(w - 38, 26, 0.2), wait(0.3), i.click(), wait(2.2)
 
     opens("end-4")
-    i.go(1244, 216), wait(0.2), i.click(), wait(1.8)  # its author's welcome window
+    wait(2.5)  # its author's welcome window opens a moment after the bar
+    i.go(1244, 216), wait(0.2), i.click(), wait(1.8)
     desk.still(HERE / "still-1.png")
     i.tap("super", "i"), wait(2.2), i.tap("super", "n"), wait(1.8), i.tap("super", "n"), wait(0.5)
     i.tap("super"), wait(1.8), i.tap("super"), wait(0.6)
