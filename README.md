@@ -18,11 +18,11 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 
 <p align="center">
 <img src="assets/clip.webp" alt="one terminal, four commands, four desktops opening and closing"><br>
-<a href="assets/clip.mp4">Full size</a>. Startup is sped up; the number in the corner says how much.
+<a href="assets/clip.mp4">Full size</a>
 </p>
 
 <p align="center">
-<strong><a href="SETUPS.md">See all the setups</a></strong>
+<strong><a href="SETUPS.md">All setups</a></strong>
 </p>
 
 ## Installation
@@ -31,7 +31,7 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 curl -fsSL https://raw.githubusercontent.com/0xzerolight/testrice/main/install.sh | bash
 ```
 
-On Ubuntu and Arch this also installs the packages testrice needs. Elsewhere it names them.
+On Ubuntu and Arch this also installs the packages testrice needs.
 
 ### Requirements
 
@@ -63,7 +63,7 @@ The first time, you get a shell in a clean Arch machine. Install the setup there
 
 ## Contributing
 
-Contributions of any kind are welcome, a new setup most of all. In a clone, run `./testrice`.
+Contributions of any kind are welcome, especially new setups. In a clone, run `./testrice`.
 
 Bug reports and feature requests -> [Issues](https://github.com/0xzerolight/testrice/issues).
 
