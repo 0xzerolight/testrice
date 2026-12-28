@@ -90,6 +90,8 @@ END
     sudo python3 - "$size" "$rate" <<'END'
 import pathlib, sys
 width, height = map(int, sys.argv[1].split("x"))
+if width > 4095: # more than a description can say, as on a 5K monitor; full screen, qemu draws it as large again
+    width, height = width // 2, height // 2
 line, lines = width + 160, height + 60
 clock = next(c for hz in (int(sys.argv[2]), 120, 60, 30, 10) if (c := line * lines * hz // 10000) < 65536)
 timing = clock.to_bytes(2, "little") + bytes([width & 255, 160, width >> 8 << 4, height & 255, 60, height >> 8 << 4, 48, 32, 3 << 4 | 5, 0, 0, 0, 0, 0, 0, 0x1E])

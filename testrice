@@ -316,6 +316,16 @@ def keyboard():
     return got.get("Layout", "us"), got.get("Variant", "")
 
 
+def monitor():
+    """The resolution of the widest monitor: which one the window opens on is only known once it is there."""
+    found = []
+    for connector in pathlib.Path("/sys/class/drm").glob("card*-*"):
+        mode = re.match(r"(\d+)x(\d+)", (connector / "modes").read_text())  # its own comes first
+        if mode and (connector / "status").read_text() == "connected\n":
+            found.append((int(mode[1]), int(mode[2])))
+    return "{}x{}".format(*max(found, default=(1920, 1080)))  # NVIDIA's driver may list none
+
+
 def timezone():
     where = os.path.realpath("/etc/localtime")
     return where.split("zoneinfo/")[1] if "zoneinfo/" in where else "UTC"
@@ -342,9 +352,11 @@ def open_desktop(name, image, size, headless):
     # qemu before 11 looks only a hundred times a second whether the graphics card has finished a picture: guest/session keeps it awake.
     version = re.search(r"version (\d+)", ask("qemu-system-x86_64", "--version"))
     nudge = "yes" if version and int(version[1]) < 11 else ""
+    full, size = not size, size or monitor()
     width, height = size.split("x")
     if headless is None:
-        display = "gtk,gl=on,show-menubar=off,grab-on-hover=on,zoom-to-fit=off"
+        # Without zoom-to-fit, qemu stretches full screen past the monitor, and Ctrl+Alt+F leads to a window as large as the monitor.
+        display = "gtk,gl=on,show-menubar=off,grab-on-hover=on," + ("full-screen=on,zoom-to-fit=on" if full else "zoom-to-fit=off")
     else:
         display = "egl-headless" + (f",rendernode={headless}" if headless else "")
     with tempfile.TemporaryDirectory(prefix="testrice-", dir=os.environ.get("XDG_RUNTIME_DIR")) as run:
@@ -432,7 +444,7 @@ def main():
     p = argparse.ArgumentParser(prog=ME, description="Open someone else's Linux desktop in a throwaway window.",
                                 epilog="Without a name it lists the setups there are.")
     p.add_argument("rice", nargs="?", metavar="SETUP", help="its name in the list; or any other setup: a link, OWNER/REPO on GitHub, or a folder")
-    p.add_argument("--size", default="1600x900", metavar="WIDTHxHEIGHT", help="size of the screen in the window (default 1600x900)")
+    p.add_argument("--size", metavar="WIDTHxHEIGHT", help="size of the screen in the window (default 1600x900)")
     one = p.add_mutually_exclusive_group()
     one.add_argument("--update", action="store_true", help="install the setup's newest version, without opening it")
     one.add_argument("--remove", action="store_true", help="delete the installed setup")
@@ -451,7 +463,7 @@ def main():
         die(f'there is no setup "{args.rice}".' + (f" Did you mean {near[0]}?" if near else "") + f" See them all with  {ME}\nAny other setup opens by its link:  {ME} https://github.com/OWNER/REPO")
     if args.remove:
         return remove(args.rice)
-    if not re.fullmatch(r"\d+x\d+", args.size):
+    if args.size and not re.fullmatch(r"\d+x\d+", args.size):
         die("--size is WIDTHxHEIGHT, such as 1920x1080.")
     for end in (signal.SIGTERM, signal.SIGHUP):  # so that a machine never outlives the command that opened it
         signal.signal(end, lambda *a: sys.exit(1))

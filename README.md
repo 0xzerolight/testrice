@@ -69,13 +69,13 @@ testrice runs without root. Where your computer keeps it from starting (an Ubunt
 
 **The first time** it builds passt, fetches Arch (0.6 GB) and installs the setup the way its author says; then the desktop opens by itself. The table says how long that takes on a fast line. What one setup downloads or compiles is there for the next. From then on a setup is up in ten to fifteen seconds.
 
-**You then see** a small window, then the desktop, 1600 x 900. The terminal says which keys to try and when it is up. While the mouse is over the window your keys go to it, Super and Alt+Tab included; move the mouse out and they are yours again. Every start is the first one, so a setup that greets you greets you each time.
+**You then see** the desktop, full screen. Ctrl+Alt+F makes it a window, and full screen again. The terminal says which keys to try and when it is up. While the mouse is over the window your keys go to it, Super and Alt+Tab included; move the mouse out and they are yours again. Every start is the first one, so a setup that greets you greets you each time.
 
 **To stop**, close the window, log out inside it, or press Ctrl+C in the terminal. Everything done inside is gone.
 
 | Option | |
 |---|---|
-| `--size 2560x1440` | Another screen size. |
+| `--size 2560x1440` | A window of that size, instead of full screen. |
 | `--update` | Installs the setup's newest version, without opening it. One that is not in the table you install by hand again, on a clean Arch. |
 | `--remove` | Deletes the installed setup. |
 
@@ -107,7 +107,7 @@ While open, a machine may use up to 6 GB of memory and 8 cores.
 - Nobody has checked a setup you bring yourself. It cannot touch your files or the other setups, but it is online and in your network like the rest.
 - On desktops other than Hyprland, niri and those on X11, your keyboard layout may not carry over.
 - What you get is the setup as installed: the author's default wallpaper and colours, not the ones in their screenshots.
-- The screen keeps its size: a larger window gets a border, so start with `--size` for a larger desktop.
+- With `--size` the screen keeps that size: a larger window gets a border.
 - The window shows 60 pictures a second on any screen. With Hyprland and niri the pointer is drawn inside the machine and follows your hand about 30 ms late; on X11 it is your computer's own.
 - No microphone, no Bluetooth, no battery. The parts of a setup that show those are empty.
 - The machine is online, like any computer in your network. Some setups look up the weather for where you are.
