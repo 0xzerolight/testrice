@@ -13,6 +13,8 @@ answers() {
   while sleep 5; do printf '\r'; sudo pkill -x ntpd || true; done
 }
 sudo script -qec "sh /tmp/larbs.sh" /dev/null < <(answers)
+# His desktop starts PipeWire itself. This machine's own would start a second one beside it, and then neither has any sound.
+sudo systemctl --global disable pipewire.socket pipewire-pulse.socket
 # It says nothing when a program did not get installed.
 command -v dwm dwmblocks dmenu st lf zathura librewolf
 test -x ~/.config/x11/xinitrc

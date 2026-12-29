@@ -168,7 +168,7 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 ![larbs](https://raw.githubusercontent.com/LukeSmithxyz/LARBS/master/static/pix/dwmblocks.png)
 
-[LARBS](https://github.com/LukeSmithxyz/LARBS) by Luke Smith · dwm · 5 min · 1.4 GB
+[LARBS](https://github.com/LukeSmithxyz/LARBS) by Luke Smith · dwm · 5 min · 1.6 GB
 
 ## maui-shell
 
