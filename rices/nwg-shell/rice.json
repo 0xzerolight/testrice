@@ -6,7 +6,7 @@
   "wm": "sway",
   "session": "wayland",
   "start": "sway",
-  "ready": "^Output",
+  "ready": "^swaync-client -s",
   "hint": "Super opens the launcher, Super+S the settings, Super+Enter a terminal, Super+C the notifications, Alt+C the clipboard, Super+F1 lists all the keys.",
   "try": ["super", "esc", "super+s", "super+f1", "super+f1", "super+enter", "super+c", "super+c", "alt+c"],
   "steps": ["sudo pacman -S firefox thunar typobuster", "sudo pacman -S nwg-shell", "nwg-shell-installer -a", "sway"],

@@ -71,11 +71,25 @@ export XDG_SESSION_TYPE=$([ "$wm" = x11 ] && echo x11 || echo wayland)
 # For X11, and for niri wherever a setup leaves the layout open.
 sudo localectl --no-convert set-x11-keymap "$layout" "" "$variant"
 
+cat > "$XDG_RUNTIME_DIR/windows.js" <<'END'
+const say = w => console.info(w.resourceClass, w.dock ? "panel" : "window");
+workspace.stackingOrder.forEach(say);
+workspace.windowAdded.connect(say);
+END
 there() { # what is on the screen, by name
   case $wm in
     hyprland) HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1) hyprctl layers ;;
     niri) export NIRI_SOCKET=$(ls -t "$XDG_RUNTIME_DIR"/niri.*.sock | head -1); niri msg layers; niri msg outputs ;;
-    wayland) export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | head -1); [ -z "$WAYLAND_DISPLAY" ] || echo Output ;;
+    wayland)
+      [ -z "$(ls "$XDG_RUNTIME_DIR"/wayland-?)" ] || echo Output
+      # sway has no list of its panels, so there it is a program that the panel itself starts. A "ready" names it from the
+      # start of the line, or it would find the grep that looks for it.
+      ps -eo args=
+      # KWin tells its windows and panels to a script inside it, which is loaded only once and writes each into the journal as it appears.
+      for order in "loadScript ss $XDG_RUNTIME_DIR/windows.js testrice" start; do
+        busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting $order >/dev/null
+      done
+      journalctl -b _COMM=kwin_wayland -o cat ;;
     x11) DISPLAY=:0 xwininfo -root -tree ;;
   esac 2>/dev/null
 }
