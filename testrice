@@ -352,7 +352,7 @@ def keyboard():
         got = [s.partition("+") for s in re.findall(r"'xkb', '([^']+)'", ask("gsettings", "get", "org.gnome.desktop.input-sources", "sources"))]
         if got:
             return ",".join(g[0] for g in got), ",".join(g[2] for g in got)
-    got = dict(re.findall(r"X11 (Layout|Variant): (\w\S*)", ask("localectl", "status")))  # where none is set it says (unset)
+    got = dict(re.findall(r"X11 (Layout|Variant): ([\w,]\S*)", ask("localectl", "status")))  # where none is set it says (unset)
     return got.get("Layout", "us"), got.get("Variant", "")
 
 
