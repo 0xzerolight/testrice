@@ -216,7 +216,7 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 ![ryoku](https://raw.githubusercontent.com/Ryoku-dev/ryoku/main/docs/media/showroom/blue-hour.webp)
 
-[Ryoku](https://github.com/Ryoku-dev/ryoku) by the Ryoku team · Hyprland · 10 min · 6.3 GB
+[Ryoku](https://github.com/Ryoku-dev/ryoku) by the Ryoku team · Hyprland · 10 min · 6.4 GB
 
 ## saimoom
 
