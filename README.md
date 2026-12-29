@@ -69,7 +69,7 @@ testrice ~/dotfiles                            # from a folder
 
 ## Contributing
 
-Contributions of any kind are welcome, especially new setups. In a clone, run `./testrice`.
+Contributions of any kind are welcome, especially new setups.
 
 Bug reports and feature requests -> [Issues](https://github.com/0xzerolight/testrice/issues).
 
