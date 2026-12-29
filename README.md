@@ -1,6 +1,8 @@
 <h1 align="center">testrice</h1>
 
 <p align="center">
+<a href="https://github.com/0xzerolight/testrice/releases/latest"><img src="https://img.shields.io/github/v/release/0xzerolight/testrice.svg" alt="Latest release"></a>
+<a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11+-blue.svg" alt="Python 3.11+"></a>
 <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
 <a href="SETUPS.md"><img src="https://img.shields.io/badge/setups-43-8a2be2.svg" alt="43 setups"></a>
 <a href="https://github.com/0xzerolight/testrice/stargazers"><img src="https://img.shields.io/github/stars/0xzerolight/testrice?style=social" alt="GitHub stars"></a>
