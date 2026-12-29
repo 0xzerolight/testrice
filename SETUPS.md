@@ -152,6 +152,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [i3-starterpack](https://github.com/addy-dclxvi/i3-starterpack) by addy-dclxvi · i3 · 1 min · 0.6 GB
 
+## inir
+
+![inir](https://raw.githubusercontent.com/snowarch/iNiR/HEAD/docs/images/readme/desktops.webp)
+
+[iNiR](https://github.com/snowarch/iNiR) by snowarch · niri · 10 min · 3.4 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)
