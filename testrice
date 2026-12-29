@@ -455,13 +455,15 @@ def open_desktop(name, image, size, headless):
     print("\n" * stopped + (rice["repo"] if "custom" in rice else f"{rice['title']}: {rice['repo']}"))  # Ctrl+C leaves ^C on the line
 
 
-def listing():
+def listing(only=None):
     known = [(name, f"{rice['title']} by {rice['author']}", rice["wm"],
               gigabytes(image_of(name)) if image_of(name).exists() else f"{rice['minutes']} min to install" if "minutes" in rice else "not installed")
-             for name, rice in RICES.items() if "custom" not in rice]
+             for name, rice in RICES.items() if "custom" not in rice and (not only or name in only)]
     widths = [max(map(len, column)) for column in zip(*known)]
     for row in known:
         print("  " + "   ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip())
+    if only:
+        return
     for name, rice in RICES.items():
         if "custom" in rice:
             print(f"  {name}   by hand   {gigabytes(image_of(name))}")
@@ -561,6 +563,9 @@ def main():
         if len(sys.argv) > 1:
             die(f"which setup? For example:  {ME} {next(iter(RICES))} {' '.join(sys.argv[1:])}")
         return listing()
+    if args.rice not in RICES and sys.argv[1:] == [args.rice]:  # a window manager's name, and nothing else, lists its setups
+        if on := [name for name, rice in RICES.items() if args.rice.lower() in rice.get("wm", "").lower().split()]:
+            return listing(on)
     if args.rice not in RICES and (name := named(args.rice)):
         args.rice = name
         RICES.setdefault(name, custom(name))
