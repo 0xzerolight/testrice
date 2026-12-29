@@ -17,21 +17,28 @@ if [[ $name == */* ]]; then
   trap giveup INT
 fi
 sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000${by_hand:+,ro} pkg /run/pkg
-# pacman reads every folder named there and downloads into the first it may write to.
-[ -z "$by_hand" ] || sudo sed -i '/^CacheDir/a CacheDir = /var/cache/pacman/pkg/' /etc/pacman.conf
+# pacman reads every folder named there and downloads into the first it may write to. Below, all of them are
+# taken out again.
+[ -z "$by_hand" ] || sudo sed -i -e '/^#\?CacheDir/d' -e '/^\[options]/a CacheDir = /run/pkg/\nCacheDir = /var/cache/pacman/pkg/' /etc/pacman.conf
 sudo bash /run/testrice/guest/mirror
+# A setup installed by hand has this once it was saved, and is gone back into as it was left. Its lists of packages too:
+# with newer ones, the next package would come without the newer libraries it was made for.
+lists=
+[ ! -e /etc/testrice ] || lists="--dbpath $(mktemp -d)"
 # The network needs a moment after the start. Five minutes without the mirrors is the end, with pacman's own words in the log.
-timeout --foreground 300 bash -c 'until sudo pacman -Sy; do sleep 1; done'
-# cloud-init left only English in Arch's list of languages, and an installer that turns on another one there gets none.
-# Installed again without it, glibc brings the whole list, with every language turned off.
-sudo rm /etc/locale.gen
-sudo pacman -Su --noconfirm glibc
-sudo sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
-sudo locale-gen
+timeout --foreground 300 bash -c "until sudo pacman -Sy $lists; do sleep 1; done"
+if [ -z "$lists" ]; then
+  # cloud-init left only English in Arch's list of languages, and an installer that turns on another one there gets none.
+  # Installed again without it, glibc brings the whole list, with every language turned off.
+  sudo rm /etc/locale.gen
+  sudo pacman -Su --noconfirm glibc
+  sudo sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+  sudo locale-gen
+  # chsh asks for a password that sudo does not need, and an installer that changes the shell would wait for it.
+  sudo sed -i '1a auth sufficient pam_permit.so' /etc/pam.d/chsh
+fi
 # What guest/session starts an X11 setup with, and asks what is on its screen.
 [ -n "$by_hand" ] || [ "$(said wm)" != x11 ] || sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo
-# chsh asks for a password that sudo does not need, and an installer that changes the shell would wait for it.
-sudo sed -i '1a auth sufficient pam_permit.so' /etc/pam.d/chsh
 # Ninja starts ten compilers at once here and Quickshell's largest take 1 GB each: more than the machine's 6 GB,
 # and the kernel then kills one. Swap in the image, for the time of the installation only, holds the rest.
 sudo btrfs filesystem mkswapfile --size 8g /swap/build

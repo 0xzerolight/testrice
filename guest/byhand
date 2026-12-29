@@ -6,25 +6,32 @@ trap : INT # Ctrl+C at the question below is no reason to lose the installation
 cd ~
 
 clear
-echo "Clean Arch with Hyprland, git and yay. Password: rice."
-echo "Install the setup as its README says:"
+if [ ! -e /etc/testrice ]; then
+  echo "Clean Arch with Hyprland, git and yay. Password: rice."
+  echo "Install the setup as its README says:"
+  copy="a copy" exit="open the desktop" giveup="throw it away"
+else
+  echo "As you left it. Password: rice."
+  copy="copied again" exit="save it" giveup="leave it as it was"
+fi
 echo
 if [[ $name == /* ]]; then
   sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000,ro folder /run/folder
-  sudo cp -r --no-preserve=ownership /run/folder "$HOME/${name##*/}"
+  # Over a copy that is there already, or a ~/.config, and not into it. Each file anew: an old one would keep its permissions.
+  sudo cp -rT --remove-destination --no-preserve=ownership /run/folder "$HOME/${name##*/}"
   sudo chown -R "$USER": "$HOME/${name##*/}"
   sudo umount /run/folder
-  echo "    ~/${name##*/} (a copy)"
+  echo "    ~/${name##*/} ($copy)"
 else
   echo "    $repo"
 fi
-cat <<'END'
+cat <<END
 
 Hyprland needs ~/.config/hypr/hyprland.lua; hyprland.conf alone no longer works.
 Monitor: Virtual-1.
 
-  exit      open the desktop
-  giveup    throw it away
+  exit      $exit
+  giveup    $giveup
 
 END
 
