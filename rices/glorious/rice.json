@@ -1,0 +1,13 @@
+{
+  "title": "the glorious dotfiles",
+  "author": "eromatiya",
+  "look": "Frosted glass over a wallpaper that changes with the time of day, with a dock and a panel of dials and switches on the left",
+  "repo": "https://github.com/eromatiya/the-glorious-dotfiles",
+  "wm": "awesome",
+  "start": "sh -c 'picom -b --dbus --config ~/.config/awesome/configuration/picom.conf; exec awesome'",
+  "ready": "Awesome drawin",
+  "hint": "Super+E opens the launcher, Super+Enter a terminal, Super+R the side panel, Super+Shift+R a search, Super+F1 the list of keys, Super+Shift+Q the power menu.",
+  "try": ["super+e", "esc", "super+enter", "super+r", "super+r", "super+shift+r", "esc", "super+f1", "esc", "super+shift+q"],
+  "steps": ["yay -S awesome-git picom-ftlabs-git inter-font gtk3 kitty   (Awesome with Lua 5.3: set _LUA_VER and its two Lua packages in the PKGBUILD)", "sudo pacman -U https://archive.archlinux.org/packages/r/rofi/rofi-1.6.1-1-x86_64.pkg.tar.zst", "git clone --depth 1 https://github.com/eromatiya/the-glorious-dotfiles", "cp -r the-glorious-dotfiles/config/awesome/floppy ~/.config/awesome", "picom -b --dbus --config ~/.config/awesome/configuration/picom.conf   (before Awesome starts)"],
+  "minutes": 2
+}

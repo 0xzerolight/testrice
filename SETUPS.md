@@ -122,6 +122,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [gh0stzk's dotfiles](https://github.com/gh0stzk/dotfiles) by gh0stzk · bspwm · 5 min · 2.0 GB
 
+## glorious
+
+![glorious](https://raw.githubusercontent.com/manilarome/the-glorious-screenshots/master/floppy.webp)
+
+[the glorious dotfiles](https://github.com/eromatiya/the-glorious-dotfiles) by eromatiya · awesome · 2 min · 1.3 GB
+
 ## hyde
 
 ![hyde](https://raw.githubusercontent.com/HyDE-Project/HyDE/master/Source/assets/rofi_style_1.png)
