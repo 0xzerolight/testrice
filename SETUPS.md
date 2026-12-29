@@ -176,6 +176,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Maui Shell](https://github.com/Nitrux/maui-shell) by Nitrux · Cask · 7 min · 1.5 GB
 
+## meowrch
+
+![meowrch](https://raw.githubusercontent.com/meowrch/meowrch/main/.meta/assets/1.png)
+
+[Meowrch](https://github.com/meowrch/meowrch) by DIMFLIX · Hyprland · 11 min · 5.5 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)
