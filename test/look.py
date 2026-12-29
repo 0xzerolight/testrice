@@ -46,6 +46,9 @@ def look(name):
     up = time.time() - t0
     i.go(820, 480)
     time.sleep(6)
+    guest = Guest.at(desk.tmp)
+    # Before the first key: Hyprland empties its list, but leaves the message on the screen, as soon as a program gives it an order.
+    said = guest.sh(COMPLAINTS.get(rice["wm"].lower(), "true"))
     pictures = [desk.shot()[:950]]
     for keys in rice.get("try", []):
         if keys.startswith("hold "):  # a button on a welcome screen, which may still be drawing itself
@@ -60,7 +63,7 @@ def look(name):
     for n, picture in enumerate(pictures):
         sheet.paste(Image.fromarray(picture).resize((960, 556)), (n % 2 * 960, n // 2 * 556))
     sheet.save(OUT / f"{name}.jpg", quality=88)
-    said = Guest.at(desk.tmp).sh(COMPLAINTS.get(rice["wm"].lower(), "true") + "; systemctl --failed --no-legend; systemctl --user --failed --no-legend; free -m | awk '/Mem/{print $3\" MB used\"}'")
+    said += guest.sh("systemctl --failed --no-legend; systemctl --user --failed --no-legend; free -m | awk '/Mem/{print $3\" MB used\"}'")
     print(f"{name}: up after {up:.0f} s\n{said.strip()}\n", flush=True)
 
 
