@@ -164,6 +164,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [KooL's Hyprland Dots](https://github.com/LinuxBeginnings/Arch-Hyprland) by JaKooLit and LinuxBeginnings · Hyprland · 17 min · 3.0 GB
 
+## larbs
+
+![larbs](https://raw.githubusercontent.com/LukeSmithxyz/LARBS/master/static/pix/dwmblocks.png)
+
+[LARBS](https://github.com/LukeSmithxyz/LARBS) by Luke Smith · dwm · 5 min · 1.4 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)

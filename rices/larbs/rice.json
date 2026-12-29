@@ -1,0 +1,13 @@
+{
+  "title": "LARBS",
+  "author": "Luke Smith",
+  "look": "Bare and fast: dwm with everything in a terminal and on a key, from the files to the music",
+  "repo": "https://github.com/LukeSmithxyz/LARBS",
+  "wm": "dwm",
+  "start": "~/.config/x11/xinitrc",
+  "ready": "\"dwm\" \"dwm\"",
+  "hint": "Super+D opens the launcher, Super+Enter a terminal, Super+R the files, Super+Shift+R the system monitor, Super+F1 the author's guide with all the keys.",
+  "try": ["super+d", "esc", "super+enter", "super+r", "super+shift+r", "super+f1"],
+  "steps": ["curl -LO larbs.xyz/larbs.sh", "sudo sh larbs.sh"],
+  "minutes": 5
+}
