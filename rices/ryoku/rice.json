@@ -4,7 +4,7 @@
   "repo": "https://github.com/Ryoku-dev/ryoku",
   "wm": "Hyprland",
   "ready": "ryoku-bar",
-  "settings": ".config/hypr/user.lua",
+  "settings": ".config/hypr/monitors_user.lua",
   "hint": "Super+Q closes the welcome screen. Super+Space opens the launcher, Super+Enter a terminal, Super+Esc the sidebar, Super+Tab the workspaces, Super+W the wallpapers, Super+, the settings, Super+K the list of keys.",
   "try": ["super+q", "super+space", "esc", "super+esc", "super+esc", "super+tab", "esc", "super+enter", "super+w", "esc", "super+k", "esc", "super+,"],
   "minutes": 10
