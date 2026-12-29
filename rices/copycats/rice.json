@@ -1,0 +1,15 @@
+{
+  "title": "Awesome WM Copycats",
+  "author": "lcpz",
+  "look": "Thin black bars with small coloured readings of what the machine does, over a hall in neon light",
+  "repo": "https://github.com/lcpz/awesome-copycats",
+  "wm": "awesome",
+  "ready": "Awesome drawin",
+  "hint": "Super+Enter opens a terminal, Super+Z one that drops down, Super+R runs a program, Super+W the menu, Alt+C the calendar, Super+S the list of keys.",
+  "try": ["super+enter", "super+z", "super+z", "super+r", "esc", "super+w", "esc", "super+s", "esc", "alt+c"],
+  "steps": ["sudo pacman -S awesome rxvt-unicode terminus-font alsa-utils dmenu librewolf mpc mpd scrot unclutter xorg-xbacklight xsel slock",
+            "git clone --recurse-submodules --remote-submodules --depth 1 -j 2 https://github.com/lcpz/awesome-copycats.git",
+            "mkdir -p ~/.config/awesome && mv -bv awesome-copycats/{*,.[^.]*} ~/.config/awesome && rm -rf awesome-copycats",
+            "cd ~/.config/awesome && cp rc.lua.template rc.lua"],
+  "minutes": 1
+}
