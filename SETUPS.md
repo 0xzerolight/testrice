@@ -146,6 +146,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [HyprYou](https://github.com/koeqaife/hyprland-material-you) by koeqaife · Hyprland · 5 min · 0.8 GB
 
+## i3-starterpack
+
+![i3-starterpack](https://raw.githubusercontent.com/addy-dclxvi/i3-starterpack/master/preview/floating.png)
+
+[i3-starterpack](https://github.com/addy-dclxvi/i3-starterpack) by addy-dclxvi · i3 · 1 min · 0.6 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)

@@ -1,0 +1,16 @@
+{
+  "title": "i3-starterpack",
+  "author": "addy-dclxvi",
+  "look": "Plain i3 with thick borders, coloured labels in a thin bar and dark autumn leaves behind",
+  "repo": "https://github.com/addy-dclxvi/i3-starterpack",
+  "wm": "i3",
+  "start": "sh -c 'xrdb ~/.Xresources; exec i3'",
+  "ready": "i3bar",
+  "hint": "Super+D opens the launcher, Super+Enter a terminal, Super+E the files, Super+Space lets a window float, Super+C closes it.",
+  "try": ["super+d", "esc", "super+enter", "super+enter", "super+space", "super+c", "super+e"],
+  "steps": ["sudo pacman -S i3-wm dunst i3lock i3status dmenu perl hsetroot rxvt-unicode xsel lxappearance scrot cmus ranger vim fish",
+            "chsh -s /usr/bin/fish",
+            "git clone https://github.com/addy-dclxvi/i3-starterpack.git && cp -a i3-starterpack/. ~",
+            "fc-cache -fv"],
+  "minutes": 1
+}
