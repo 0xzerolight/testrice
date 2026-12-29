@@ -68,6 +68,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Cozytile](https://github.com/Darkkal44/Cozytile) by Darkkal44 · Qtile · 4 min · 1.2 GB
 
+## denial
+
+![denial](https://raw.githubusercontent.com/denialwm/denial/main/assets/screenshots/glass-dashboard.png)
+
+[Denial](https://github.com/denialwm/denial) by Doctor Logix · Denial · 1 min · 0.4 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
