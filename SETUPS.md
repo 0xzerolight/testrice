@@ -50,6 +50,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [chadwm](https://github.com/siduck/chadwm) by siduck · dwm · 4 min · 1.0 GB
 
+## clavis
+
+![clavis](https://raw.githubusercontent.com/StatIndet/picture/main/clavis-shell/Screenshot%20from%202026-09-12%2015-43-18.png)
+
+[Clavis](https://github.com/StatIndet/quickshell) by StatIndet · niri · 5 min · 1.3 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
