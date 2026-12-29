@@ -8,6 +8,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [43PR dotfiles](https://github.com/43PR/dotfiles) by 43PR · Hyprland · 2 min · 2.0 GB
 
+## aerotheme
+
+![aerotheme](https://raw.githubusercontent.com/aeroshell-desktop/aerothemeplasma/HEAD/screenshots/desktop.png)
+
+[AeroThemePlasma](https://github.com/aeroshell-desktop/aerothemeplasma) by WackyIdeas and the AeroShell contributors · KDE Plasma · 10 min · 1.5 GB
+
 ## caelestia
 
 ![caelestia](assets/setups/caelestia.webp)

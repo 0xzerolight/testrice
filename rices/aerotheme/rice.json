@@ -1,0 +1,24 @@
+{
+  "title": "AeroThemePlasma",
+  "author": "WackyIdeas and the AeroShell contributors",
+  "look": "Windows 7 as it was, on KDE Plasma: glass window frames, the round start button and its menu",
+  "repo": "https://github.com/aeroshell-desktop/aerothemeplasma",
+  "wm": "KDE Plasma",
+  "session": "wayland",
+  "start": "startatp-wayland",
+  "ready": "^Output",
+  "hint": "Click the round button for the start menu; Super alone does not open it. Super+E opens the files, Ctrl+Alt+T a terminal, Super+Tab changes the window, Super+D shows the desktop. Super+L locks, as do five minutes without a key: the password is rice.",
+  "try": [
+    "super+e",
+    "ctrl+alt+t",
+    "super+tab",
+    "super+d",
+    "super+d",
+    "super+l"
+  ],
+  "steps": [
+    "yay -S uac-polkit-agent aerothemeplasma-desktop aeroshell-libplasma aeroshell-workspace aeroshell-kwin-components aeroshell-smod aerothemeplasma-sounds aerothemeplasma-icons",
+    "log out, choose AeroThemePlasma at the login screen and go through its wizard"
+  ],
+  "minutes": 10
+}
