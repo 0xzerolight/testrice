@@ -5,7 +5,7 @@
   "wm": "KDE Plasma",
   "session": "wayland",
   "start": "startplasma-wayland",
-  "ready": "quickshell panel",
+  "ready": "^quickshell panel",
   "hint": "Got it closes the news. Super opens the launcher, Super+Enter a terminal, Super+U the settings, Super+Tab shows all windows, Super+B the sidebar, Super+/ the list of keys.",
   "try": ["hold 1192 827", "super", "esc", "super+enter", "super+u", "super+tab", "esc", "super+b", "super+b", "super+/"],
   "minutes": 19

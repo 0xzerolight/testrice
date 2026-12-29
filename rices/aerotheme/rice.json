@@ -5,7 +5,7 @@
   "wm": "KDE Plasma",
   "session": "wayland",
   "start": "startatp-wayland",
-  "ready": "plasmashell panel",
+  "ready": "^plasmashell panel",
   "hint": "Click the round button for the start menu; Super alone does not open it. Super+E opens the files, Ctrl+Alt+T a terminal, Super+Tab changes the window, Super+D shows the desktop. Super+L locks, as do five minutes without a key: the password is rice.",
   "try": [
     "super+e",
