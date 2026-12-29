@@ -86,6 +86,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [DotFriedRice](https://github.com/nickjj/dotfriedrice) by Nick Janetakis · niri · 7 min · 4.2 GB
 
+## dusky
+
+![dusky](https://raw.githubusercontent.com/dusklinux/dusky/main/Pictures/readme_assets/dusky_control_center.webp)
+
+[Dusky](https://github.com/dusklinux/dusky) by dusklinux · Hyprland · 40 min · 4.9 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
