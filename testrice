@@ -282,12 +282,16 @@ def awake():
 def build(target, below, what, usual, *extra, by_hand=False):
     """Boots a copy-on-write layer over `below`, lets the guest install into it, keeps it if that went well.
     By hand: this terminal is the machine's until it ends, and what others downloaded is there to read only, because
-    nobody has looked at such a setup and it could leave a package there for the next one."""
+    nobody has looked at such a setup and it could leave a package there for the next one. One that is installed already
+    is gone back into: what was done by hand is not done twice."""
     part, log = target.with_suffix(".part"), CACHE / f"{target.stem}.log"
     (CACHE / "pkg").mkdir(exist_ok=True)
     fast, t0 = mirror(), time.time()
     try:
-        subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", below.name, "-F", "qcow2", part, "40G"], check=True)
+        if by_hand and target.exists():
+            subprocess.run(["cp", "--reflink=auto", target, part], check=True)
+        else:
+            subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", below.name, "-F", "qcow2", part, "40G"], check=True)
         log.write_bytes(b"")
         if by_hand:
             print("  Starting the machine.", flush=True)
@@ -484,7 +488,7 @@ def open_desktop(name, image, size, headless):
             die("qemu failed:\n" + pathlib.Path(run, "errors").read_text())
     if not (up.is_set() or stopped):
         words = "".join(f"    {l}\n" for l in plain("".join(last)))
-        return print(f"\n{words}\n" * bool(words) + f"Closed before the desktop was up. Reinstall:  {ME} {shlex.quote(name)} --update")
+        return print(f"\n{words}\n" * bool(words) + f"Closed before the desktop was up. {'Go back in' if 'custom' in rice else 'Reinstall'}:  {ME} {shlex.quote(name)} --update")
     print("\n" * stopped + (rice["repo"] if "custom" in rice else f"{rice['title']}: {rice['repo']}"))  # Ctrl+C leaves ^C on the line
 
 
@@ -621,7 +625,8 @@ def main():
             die(f"no folder {args.rice}.")
     check(not args.update and args.headless is None, installing)
     if installing:
-        print(f"Installing {args.rice} by hand." if "custom" in rice else
+        print(f"Installing {args.rice} by hand." if "custom" in rice and not image_of(args.rice).exists() else
+              f"Going back into {args.rice}." if "custom" in rice else
               f"Installing {credit(args.rice)}" + (f", about {rice['minutes']} min." if "minutes" in rice else "."))
     ready_passt()
     image = ready_image(args.rice, args.update)

@@ -4,8 +4,8 @@ a ~/.xinitrc.
 
     python3 test/custom.py
 
-At the same time it gives up once, and installs and opens each of the two. It fails when a desktop does not come up or has another size than
-asked for, when the machine could write to the host, or when something is left behind."""
+At the same time it gives up once, and installs and opens each of the two, one after going back into it. It fails when a desktop does not
+come up or has another size than asked for, when something done by hand is lost, when the machine could write to the host, or when something is left behind."""
 import os, pathlib, pty, re, select, struct, subprocess, sys, tempfile, termios, time, fcntl, urllib.parse
 
 sys.dont_write_bytecode = True
@@ -17,6 +17,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 INSTALL = """sudo pacman -S --noconfirm --needed polkit sway xorg-twm xorg-xclock
 printf 'xclock -geometry 200x200+9+9 &\\nexec twm\\n' > ~/.xinitrc
 echo 'export FROM_LOGIN=yes' >> ~/.bashrc
+sudo sed -i 's/^#de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen
+sudo locale-gen
 """
 
 
@@ -71,7 +73,7 @@ class Terminal:
 def install(folder, choice):
     """By hand, with what goes wrong for people on the way: leaving too early, a restart, a last command that failed."""
     t = Terminal(str(folder), "--update")
-    t.until("giveup .*\n")
+    t.until("giveup .*\n", 300)
     t.until(r"\$ ")
     t.type("exit")
     t.until("Nothing to open yet")
@@ -95,6 +97,10 @@ def install(folder, choice):
     for tag, place in (("pkg", "/run/pkg"), ("folder", "/run/again")):
         t.run(f"sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,rw {tag} {place}; sudo mount -o remount,rw {place}; sudo touch {place}/planted; sudo mount -o remount,ro {place}")
     t.type("false")
+    save(t, choice)
+
+
+def save(t, choice):
     t.type("exit")
     t.until("Which one")
     number = re.findall(rf"(\d)  .*{choice}", t.text)[-1]
@@ -104,9 +110,39 @@ def install(folder, choice):
     t.end()
 
 
+def back(folder):
+    t = Terminal(str(folder), "--update")
+    t.until("Going back into")
+    t.until("As you left it", 300)
+    t.until("giveup .*\n")
+    t.until(r"\$ ")
+    return t
+
+
+def again(folder, choice):
+    """Back into it with other steps in the folder: once to add something, and once to take that away and give up."""
+    steps = folder / "install.sh"
+    steps.write_text("sudo pacman -S --noconfirm --needed xorg-xeyes && touch ~/added\n")
+    steps.chmod(0o755)
+    t = back(folder)
+    t.run("command -v sway && test -e ~/.xinitrc && locale -a | grep de_DE && echo LE''FT")
+    assert "LEFT" in t.text, "something of the first time is gone"
+    t.run("pacman-conf CacheDir | grep /run/pkg && [ $(grep -c sufficient.*permit /etc/pam.d/chsh) = 1 ] && echo CLE''AN")
+    assert "CLEAN" in t.text, "the packages here are not used, or something was set up twice"
+    t.run(f"~/'{folder.name}'/install.sh")
+    save(t, choice)
+    t = back(folder)
+    t.run("rm ~/added")
+    t.type("giveup")
+    assert "Thrown away. The earlier install is kept." in t.end(), t.text[-2000:]
+
+
 def giveup(folder):
     t = Terminal(str(folder))
+    t.until("giveup .*\n", 300)
     t.until(r"\$ ")
+    t.run("test -e ~/.config/install.sh && echo FOU''ND")
+    assert "FOUND" in t.text, "the files are not in ~/.config itself"
     t.type("bash")  # from a shell in the shell too
     t.type("giveup")
     assert "Thrown away." in t.end(), t.text[-2000:]
@@ -115,16 +151,18 @@ def giveup(folder):
 
 def sway(folder):
     install(folder, "Sway")
+    again(folder, "Sway")
     desk = Desk()
     subprocess.run(["kitty", "@", "--to", f"unix:{desk.tmp}/terminal", "send-text", f"testrice '{folder}' --size 1280x800\\r"], check=True)
     desk.wait(lambda: "Up in " in desk.says(), "Sway to come up", 90)
     time.sleep(3)
-    got = Guest.at(desk.tmp).sh("swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.* -t get_outputs --raw; sudo cat /proc/$(pgrep -xo sway)/environ")
+    got = Guest.at(desk.tmp).sh("swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.* -t get_outputs --raw; sudo cat /proc/$(pgrep -xo sway)/environ; ls ~/added; command -v xeyes")
     desk.still(HERE / "out/custom.png")
     desk.close()
     desk.wait(lambda: subprocess.run(["pgrep", "-f", f"^qemu-system.*guest={folder.parent}"], stdout=subprocess.DEVNULL).returncode, "the machine to end")
     assert re.search(r'"current_mode":\s*{\s*"width":\s*1280,\s*"height":\s*800\b', got), got
     assert "FROM_LOGIN=yes" in got, "the desktop does not have what the login shell sets"
+    assert "/added\n" in got and "/xeyes" in got, "what was added later is not there"
 
 
 def xinitrc(folder):
@@ -143,7 +181,7 @@ PARTS = [giveup, sway, xinitrc]
 
 def one(part):
     with tempfile.TemporaryDirectory(prefix="testrice-custom-") as tmp:
-        folder = pathlib.Path(tmp) / f"{part.__name__}, of=mine"
+        folder = pathlib.Path(tmp) / (".config" if part == giveup else f"{part.__name__}, of=mine")  # which is in the machine already
         folder.mkdir()
         (folder / "install.sh").write_text(INSTALL)
         part(folder)
