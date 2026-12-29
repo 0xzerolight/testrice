@@ -104,6 +104,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [elena's dotfiles](https://github.com/elenapan/dotfiles) by elenapan · SwayFX · 3 min · 1.1 GB
 
+## elifouts
+
+![elifouts](https://raw.githubusercontent.com/elifouts/Dotfiles/images/v2/home-default.png)
+
+[Eli's Dotfiles](https://github.com/elifouts/Dotfiles) by Eli Fouts · Hyprland · 7 min · 2.4 GB
+
 ## end-4
 
 ![end-4](https://github.com/user-attachments/assets/5d4e7d07-d0b4-4406-a4c9-ed7ba90e3fe4)
