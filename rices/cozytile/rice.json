@@ -1,0 +1,13 @@
+{
+  "title": "Cozytile",
+  "author": "Darkkal44",
+  "look": "Violet clouds over a drawn town, a slim floating bar, and four other themes to change to at a key",
+  "repo": "https://github.com/Darkkal44/Cozytile",
+  "wm": "Qtile",
+  "start": "qtile start",
+  "ready": "picom",
+  "hint": "Super+R opens the launcher, Super+Enter a terminal, Super+T the themes, Super+P the power menu, Super+E the files.",
+  "try": ["super+r", "esc", "super+t", "esc", "super+p", "esc", "super+enter", "super+e"],
+  "steps": ["git clone https://github.com/Darkkal44/Cozytile.git ~/.srcs/Cozytile", "cd ~/.srcs/Cozytile && chmod +x install.sh", "./install.sh   (then choose Qtile (Xorg) at the login screen)"],
+  "minutes": 4
+}

@@ -62,6 +62,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Awesome WM Copycats](https://github.com/lcpz/awesome-copycats) by lcpz · awesome · 1 min · 0.6 GB
 
+## cozytile
+
+![cozytile](https://raw.githubusercontent.com/Darkkal44/Cozytile/main/Assets/preview.png)
+
+[Cozytile](https://github.com/Darkkal44/Cozytile) by Darkkal44 · Qtile · 4 min · 1.2 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
