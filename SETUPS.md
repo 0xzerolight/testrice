@@ -20,6 +20,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Ambxst](https://github.com/Axenide/Ambxst) by Axenide · Hyprland · 3 min · 1.5 GB
 
+## antiquity
+
+![antiquity](https://raw.githubusercontent.com/diinki/linux-antiquity/main/screenshots/1.png)
+
+[Linux Antiquity](https://github.com/diinki/linux-antiquity) by diinki · Hyprland · 3 min · 0.6 GB
+
 ## caelestia
 
 ![caelestia](assets/setups/caelestia.webp)

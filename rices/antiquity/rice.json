@@ -1,0 +1,13 @@
+{
+  "title": "Linux Antiquity",
+  "author": "diinki",
+  "look": "Art nouveau and old star charts: suns and moons with faces on curved bars, over a drawing of flowers",
+  "repo": "https://github.com/diinki/linux-antiquity",
+  "wm": "Hyprland",
+  "ready": "diinki_celestialantiquity:bars",
+  "settings": ".config/hypr/hyprland.lua",
+  "hint": "Super+D opens the launcher (type a name), Super+Enter a terminal, Super+E the files. Click the faces on the left: the red one has the themes. The red message at the top is Hyprland's, about one line of the author's settings.",
+  "try": ["super+d", "k", "esc", "hold 106 492", "hold 800 700", "super+enter", "super+e"],
+  "steps": ["sudo pacman -S hyprpaper quickshell kitty nemo mako hyprshot jq socat qt6-5compat", "git clone https://github.com/diinki/linux-antiquity && cd linux-antiquity && ./install.sh", "mkdir -p ~/.local/share/icons && cp -r iconTheme/buuf-nestort ~/.local/share/icons/", "then put the name of your screen into ~/.config/hypr/hyprpaper.conf"],
+  "minutes": 3
+}
