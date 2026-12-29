@@ -40,15 +40,24 @@ main() {
       next="testrice end-4   (in a new terminal)"
       if ! grep -qsxF "$line" "$file"; then
         mkdir -p "${file%/*}"
-        printf '\n%s\n' "$line" >>"$file"
-        say "Added ~/.local/bin to your PATH, in $file."
+        if { printf '\n%s\n' "$line" >>"$file"; } 2>/dev/null; then
+          say "Added ~/.local/bin to your PATH, in $file."
+        else  # home-manager's, for one
+          next="$bin/testrice end-4"
+          say "$file is read-only. To have ~/.local/bin in your PATH, add this to it:  ${line%  #*}"
+        fi
       fi
     fi
   fi
 
-  if ! command -v python3 >/dev/null; then
+  # On NixOS the packages are testrice's own, Python too, and go when its folder does. Nothing is added to the system or the profile.
+  if [ -e /etc/NIXOS ] && say "Getting the packages it needs, for itself only." && nix-build -o "$app/nix" -E 'with import <nixpkgs> {}; buildEnv { name = "testrice"; paths = [ qemu_kvm gnumake gcc python3 ]; }' >/dev/null; then
+    sed -i "1s|.*|#!$app/nix/bin/python3|" "$app/testrice"
+  elif ! command -v python3 >/dev/null; then
     if command -v apt >/dev/null; then sudo apt install python3 <$terminal
     elif command -v pacman >/dev/null; then sudo pacman -S --needed python <$terminal
+    elif command -v dnf >/dev/null; then sudo dnf install python3 <$terminal
+    elif command -v zypper >/dev/null; then sudo zypper install python3 <$terminal
     fi || true
     command -v python3 >/dev/null || die "Python 3.11+ is missing. Install it, then run this again."
   fi

@@ -7,6 +7,7 @@ HERE = SELF.parent
 CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache") / "testrice"
 ME = "testrice" if os.path.realpath(shutil.which("testrice") or "") == str(SELF) else os.path.join(".", sys.argv[0]) if "/" not in sys.argv[0] else sys.argv[0]  # as it is typed here
 APP = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local/share") / "testrice"  # where install.sh puts it
+os.environ["PATH"] += f":{HERE}/nix/bin"  # on NixOS install.sh puts there what this needs
 INSTALLER = "https://raw.githubusercontent.com/0xzerolight/testrice/main/install.sh"
 ISSUES = "https://github.com/0xzerolight/testrice/issues"
 OFFICIAL = "https://geo.mirror.pkgbuild.com"
@@ -14,6 +15,11 @@ MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kern
            "https://mirrors.dotsrc.org/archlinux", "https://mirror.leaseweb.net/archlinux", "https://mirrors.mit.edu/archlinux",
            "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
 PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
+PACKAGES = {  # what gets them, by the program that does; NixOS has them from install.sh
+    "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc",
+    "pacman": "sudo pacman -S --needed qemu-desktop curl make gcc",
+    "dnf": "sudo dnf install qemu-system-x86 qemu-img make gcc",
+    "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc"}
 NEEDED, ALLOWED = {"title", "author", "repo", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
 
 
@@ -99,8 +105,8 @@ def check(window, installing, may_install=False):
     if os.uname().machine != "x86_64":
         lacks.append(f"x86-64 only, this is {os.uname().machine}.")
     missing = absent(window)
-    how = ("sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-system-modules-opengl qemu-utils curl make gcc" if shutil.which("apt") else
-           "sudo pacman -S --needed qemu-desktop curl make gcc" if shutil.which("pacman") else "")
+    # Silverblue, Bazzite and their like have dnf, but nothing can be installed with it.
+    how = "" if os.path.exists("/run/ostree-booted") else next((command for tool, command in PACKAGES.items() if shutil.which(tool)), "")
     if may_install and missing and how and not lacks:
         print(f"Installing the packages it needs:\n    {how}", flush=True)
         subprocess.run(how, shell=True)
@@ -486,7 +492,8 @@ def open_desktop(name, image, size, headless):
                 code, stopped = 0, True
         ears.join(1)
         if code:
-            die("qemu failed:\n" + pathlib.Path(run, "errors").read_text())
+            die("qemu failed:\n" + pathlib.Path(run, "errors").read_text()
+                + f"After an upgrade of NixOS its graphics drivers can be too new for this qemu. A newer one:  {ME} --update" * (HERE / "nix").exists())
     if not (up.is_set() or stopped):
         words = "".join(f"    {l}\n" for l in plain("".join(last)))
         return print(f"\n{words}\n" * bool(words) + f"Closed before the desktop was up. {'Go back in' if 'custom' in rice else 'Reinstall'}:  {ME} {shlex.quote(name)} --update")
@@ -591,6 +598,8 @@ def main():
     args = p.parse_args()
     if args.setup:
         CACHE.mkdir(parents=True, exist_ok=True)
+        if (HERE / "nix").exists():  # passt runs only with the glibc it was built with, and that may be gone since
+            (CACHE / PASST).unlink(missing_ok=True)
         check(True, not (CACHE / "base.qcow2").exists(), may_install=True)
         return ready_passt()
     if not args.rice:
