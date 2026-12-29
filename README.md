@@ -47,17 +47,19 @@ On Ubuntu and Arch this also installs the packages testrice needs.
 
 ## Usage
 
+### Setups from <a href="SETUPS.md">SETUPS.md</a>:
+
 ```sh
-testrice                          # list the setups
-testrice end-4                    # open one, installing it the first time
-testrice end-4 --size 1600x900    # open it in a window instead of full screen
-testrice end-4 --update           # install its newest version
-testrice end-4 --remove           # delete it
-testrice --update                 # update testrice itself
-testrice --remove                 # delete testrice and all its setups
+testrice                             # list the setups
+testrice SETUP_NAME                  # open one, installing it the first time
+testrice SETUP_NAME --size 1600x900  # open it in a window instead of full screen
+testrice SETUP_NAME --update         # install its newest version
+testrice SETUP_NAME --remove         # delete it
+testrice --update                    # update testrice itself
+testrice --remove                    # delete testrice and all its setups
 ```
 
-### Any other setup
+### Any other setup:
 
 ```sh
 testrice https://github.com/someone/dotfiles   # from a link

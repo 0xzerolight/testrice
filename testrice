@@ -353,6 +353,15 @@ def keyboard():
         got = [s.partition("+") for s in re.findall(r"'xkb', '([^']+)'", ask("gsettings", "get", "org.gnome.desktop.input-sources", "sources"))]
         if got:
             return ",".join(g[0] for g in got), ",".join(g[2] for g in got)
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        with contextlib.suppress(ValueError, LookupError):
+            boards = json.loads(ask("hyprctl", "devices", "-j"))["keyboards"]
+            board = next((b for b in boards if b["main"]), boards[0])
+            return board["layout"], board["variant"]
+    if os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):  # under Wayland setxkbmap answers for its own X server only
+        got = dict(re.findall(r"(layout|variant): +(\S+)", ask("setxkbmap", "-query")))
+        if "layout" in got:
+            return got["layout"], got.get("variant", "")
     got = dict(re.findall(r"X11 (Layout|Variant): ([\w,]\S*)", ask("localectl", "status")))  # where none is set it says (unset)
     return got.get("Layout", "us"), got.get("Variant", "")
 
