@@ -206,6 +206,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [NsCDE](https://github.com/NsCDE/NsCDE) by Hegel3DReloaded · FVWM, X11 · 3 min · 0.5 GB
 
+## nwg-shell
+
+![nwg-shell](https://raw.githubusercontent.com/nwg-piotr/nwg-shell-resources/master/images/nwg-shell/nwg-shell-header_new2.png)
+
+[nwg-shell](https://github.com/nwg-piotr/nwg-shell) by Piotr Miller · sway · 2 min · 1.2 GB
+
 ## serpantinum
 
 ![serpantinum](https://raw.githubusercontent.com/ilyamiro/serpantinum/master/docs/assets/previews/preview_1.png)
