@@ -2,6 +2,12 @@
 
 Open any of these with `testrice NAME`. Times are for the first install; after that, a setup opens in ten to fifteen seconds.
 
+## 43pr
+
+![43pr](https://raw.githubusercontent.com/43PR/dotfiles/main/assets/desktop.png)
+
+[43PR dotfiles](https://github.com/43PR/dotfiles) by 43PR · Hyprland · 2 min · 2.0 GB
+
 ## caelestia
 
 ![caelestia](assets/setups/caelestia.webp)
