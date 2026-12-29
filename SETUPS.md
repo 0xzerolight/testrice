@@ -188,6 +188,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [ML4W OS](https://github.com/mylinuxforwork/dotfiles) by Stephan Raabe · Hyprland · 3 min · 2.4 GB
 
+## nextkde
+
+![nextkde](https://raw.githubusercontent.com/NextKde/NextKde/main/docs/images/desktop.webp)
+
+[NextKDE](https://github.com/NextKde/NextKde) by SuceV587 and the NextKDE contributors · KDE Plasma · 4 min · 1.8 GB
+
 ## noctalia
 
 ![noctalia](assets/setups/noctalia.webp)
