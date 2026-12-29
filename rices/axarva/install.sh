@@ -21,6 +21,3 @@ echo 'export PATH="$PATH:$HOME/bin"' >> ~/.bashrc
 # The README has everyone put the full path of a picture of their own here; this one comes with the setup.
 sed -i "s|\$HOME/.config/eww/images/eww.png|$HOME/.config/eww/images/p.png|" ~/.config/eww/eww.scss
 xmonad --recompile
-# The machine's screen is announced a second time just after it starts in a window, as no monitor on a desk is, and the author's
-# picom does not survive that: without it no round corners and no blur. So the desktop begins once that is over.
-echo 'sleep 2' | sudo tee /etc/X11/xinit/xinitrc.d/90-screen.sh
