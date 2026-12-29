@@ -1,0 +1,13 @@
+{
+  "title": "Awesome Dotfiles",
+  "author": "WillPower3309",
+  "look": "A purple dusk that blurs behind the windows, with a rounded strip of coloured line icons on the left",
+  "repo": "https://github.com/WillPower3309/awesome-dotfiles",
+  "wm": "awesome",
+  "start": "sh -c 'picom -b --config ~/.config/awesome/configuration/pastel/picom.conf; exec awesome'",
+  "ready": "Awesome drawin",
+  "hint": "Super+D opens the launcher, Super+Enter a terminal, Super+M makes a window fill the desktop, Super+2 goes to the second workspace, Super+Esc opens the exit screen.",
+  "try": ["super+d", "esc", "super+enter", "super+enter", "super+m", "super+2", "super+esc"],
+  "steps": ["yay -S awesome feh picom-ftlabs-git rofi imagemagick alacritty nautilus i3lock acpi scrot alsa-utils otf-san-francisco ttf-meslo-nerd-font-powerlevel10k", "git clone https://github.com/vinceliuice/Tela-icon-theme && Tela-icon-theme/install.sh", "git clone https://github.com/WillPower3309/awesome-dotfiles", "cp -r awesome-dotfiles/* ~/.config", "then put the name of your network card into ~/.config/awesome/rc.lua, and the colours of ~/.config/awesome/configuration/pastel/alacritty.yml into your Alacritty's settings", "picom -b --config ~/.config/awesome/configuration/pastel/picom.conf   (before Awesome starts)"],
+  "minutes": 3
+}

@@ -242,6 +242,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Tyde](https://github.com/FyshOS/tyde) by FyshOS · Tyde · 6 min · 0.8 GB
 
+## willpower
+
+![willpower](https://raw.githubusercontent.com/WillPower3309/awesome-dotfiles/master/screenshots/pastel.png)
+
+[Awesome Dotfiles](https://github.com/WillPower3309/awesome-dotfiles) by WillPower3309 · awesome · 3 min · 0.7 GB
+
 ## yami
 
 ![yami](https://raw.githubusercontent.com/Trendorin/yami/main/.github/assets/desktop-en.webp)
