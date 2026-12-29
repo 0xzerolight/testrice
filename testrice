@@ -262,6 +262,18 @@ def pass_on(pipe):
             terminal.flush()
 
 
+@contextlib.contextmanager
+def awake():
+    """This computer does not go to sleep by itself meanwhile. What holds it awake ends with its pipe, and so with this command however that ends."""
+    try:
+        held = subprocess.Popen(["systemd-inhibit", "--what=sleep", "--who=testrice", "--why=installing a setup", "--no-ask-password", "cat"],
+                                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:  # no systemd here
+        return (yield)
+    with held, held.stdin:
+        yield
+
+
 def build(target, below, what, usual, *extra, by_hand=False):
     """Boots a copy-on-write layer over `below`, lets the guest install into it, keeps it if that went well.
     By hand: this terminal is the machine's until it ends, and what others downloaded is there to read only, because
@@ -278,7 +290,7 @@ def build(target, below, what, usual, *extra, by_hand=False):
             extra += ("-device", "virtio-serial-pci", "-chardev", "stdio,id=terminal,signal=off", "-device", "virtconsole,chardev=terminal",
                       *tell("terminal", f"rows {window.lines} cols {window.columns}"),
                       "-device", "virtio-gpu-gl-pci")  # nothing shows on it, but installers look what the graphics card can do
-        with handed_over() if by_hand else contextlib.nullcontext(), boot(qemu("testrice, building", part, "-display", "egl-headless" if by_hand else "none", "-vga", "none", "-serial", "null", "-serial", f"file:{log}", *tell("mirror", fast),
+        with awake(), handed_over() if by_hand else contextlib.nullcontext(), boot(qemu("testrice, building", part, "-display", "egl-headless" if by_hand else "none", "-vga", "none", "-serial", "null", "-serial", f"file:{log}", *tell("mirror", fast),
                        "-virtfs", f"local,path={HERE},mount_tag=testrice,security_model=none,readonly=on",
                        "-virtfs", f"local,path={CACHE / 'pkg'},mount_tag=pkg,security_model=none{',readonly=on' if by_hand else ''}", *extra), **{"stdout": subprocess.PIPE} if by_hand else {"stdin": subprocess.DEVNULL}) as vm:
             if by_hand:
