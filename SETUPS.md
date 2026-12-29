@@ -234,7 +234,7 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 ![shorin](https://raw.githubusercontent.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide/main/pictures/waybar-top.png)
 
-[Shorin Niri](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide) by SHORiN-KiWATA · niri · 6 min · 3.6 GB
+[Shorin Niri](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide) by SHORiN-KiWATA · niri · 7 min · 3.2 GB
 
 ## tyde
 
