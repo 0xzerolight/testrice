@@ -94,7 +94,11 @@ there() { # what is on the screen, by name
   esac 2>/dev/null
 }
 (
-  until there | grep -qE "$ready"; do sleep 0.2; done
+  # A desktop that ends before that hangs up this terminal, and systemd then stops what is left: what the desktop said
+  # last goes to the host in place of "ready".
+  trap 'trap "" HUP TERM; journalctl -b -o cat -n 8 -t testrice-session | sudo tee /dev/virtio-ports/testrice.ready >/dev/null; exit' HUP TERM
+  until there | grep -qE "$ready"; do sleep 0.2; done 2>/dev/null # bash would add what became of its own commands
+  trap - HUP TERM
   sleep 1
   echo ready | sudo tee /dev/virtio-ports/testrice.ready >/dev/null
 ) &

@@ -221,12 +221,17 @@ def fetch_arch():
     die("could not fetch Arch.")
 
 
+def plain(text):
+    """Its lines, without their colours."""
+    text = re.sub(r"\x1b\[[\d;?]*\w", "", text)
+    return ["".join(c for c in l if c.isprintable()).strip() for l in re.split(r"[\r\n]+", text) if l.strip()]
+
+
 def tail(log, lines):
-    """The last lines of an installation's log, without their colours."""
+    """The last lines of an installation's log."""
     with open(log, "rb") as f:
         f.seek(max(0, f.seek(0, os.SEEK_END) - 4000))
-        text = re.sub(r"\x1b\[[\d;?]*\w", "", f.read().decode(errors="replace"))
-    return ["".join(c for c in l if c.isprintable()).strip() for l in re.split(r"[\r\n]+", text) if l.strip()][-lines:]
+        return plain(f.read().decode(errors="replace"))[-lines:]
 
 
 def gigabytes(*files):
@@ -441,7 +446,7 @@ def open_desktop(name, image, size, headless):
         ear = socket.socket(socket.AF_UNIX)
         ear.bind(f"{run}/ready")
         ear.listen(1)
-        t0, up, stopped = time.time(), threading.Event(), False
+        t0, up, stopped, last = time.time(), threading.Event(), False, []
         # TMPDIR: everything the desktop writes goes to a file there that qemu has already deleted, so it is gone however this ends.
         # PULSE_PROP: PipeWire's session manager otherwise writes down the volume of every program, and so of this one.
         # The sound card has no input: the setups are other people's code, and your microphone is not for them.
@@ -461,19 +466,25 @@ def open_desktop(name, image, size, headless):
 
             def listen():
                 line, _ = ear.accept()
-                if b"ready" in line.recv(64):
-                    up.set()
-                    print(f"  Up in {time.time() - t0:.0f} s.", flush=True)
+                with line.makefile(errors="replace") as said:
+                    if (first := said.readline()) == "ready\n":
+                        up.set()
+                        print(f"  Up in {time.time() - t0:.0f} s.", flush=True)
+                    else:  # a desktop that ended by itself: what it said last
+                        last.append(first + said.read())
 
-            threading.Thread(target=listen, daemon=True).start()
+            ears = threading.Thread(target=listen, daemon=True)
+            ears.start()
             try:
                 code = vm.wait()
             except KeyboardInterrupt:
                 code, stopped = 0, True
+        ears.join(1)
         if code:
             die("qemu failed:\n" + pathlib.Path(run, "errors").read_text())
     if not (up.is_set() or stopped):
-        return print(f"Closed before the desktop was up. Reinstall:  {ME} {shlex.quote(name)} --update")
+        words = "".join(f"    {l}\n" for l in plain("".join(last)))
+        return print(f"\n{words}\n" * bool(words) + f"Closed before the desktop was up. Reinstall:  {ME} {shlex.quote(name)} --update")
     print("\n" * stopped + (rice["repo"] if "custom" in rice else f"{rice['title']}: {rice['repo']}"))  # Ctrl+C leaves ^C on the line
 
 
