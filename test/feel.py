@@ -9,8 +9,7 @@ The pointer glides across that terminal at a steady pace, and how far behind the
 What the real desktop and the screen add after that is the same for every window and is not in the numbers. Frames are counted by qemu itself, while a
 second terminal never stops writing: those the machine hands over, those the window hands on to the desktop, and how
 uneven the steps between the shown ones are, in the machine's time. Even steps look smooth, uneven ones stutter.
-The desktop nobody sees draws on the first graphics card the kernel lists, which on a computer with two need not be the
-one the real desktop draws on.
+The desktop nobody sees draws on the graphics card the real one draws on, so a window gets the card it gets there.
 A setup that is not installed is installed first. It fails when a desktop does not come up or the terminal does not
 answer; whether the numbers are good is for the reader."""
 import bisect, datetime, pathlib, re, shutil, statistics, struct, sys, threading, time

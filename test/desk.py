@@ -107,10 +107,16 @@ class Desk:
         bus = subprocess.Popen(["dbus-daemon", f"--config-file={HERE}/bus.conf", "--nofork", "--print-address"], env=env, stdout=subprocess.PIPE, text=True)
         self.running.append(bus)
         address = env["DBUS_SESSION_BUS_ADDRESS"] = bus.stdout.readline().strip()
+        # KWin draws on the first graphics card the kernel lists. The real desktop draws on the one the computer came up
+        # on, so the others are kept from this KWin: a window is then drawn here as it is there.
+        cards = list(pathlib.Path("/sys/class/drm").glob("card*/device/drm"))
+        ours = [(came := card.with_name("boot_vga")).exists() and came.read_text() == "1\n" for card in cards]
+        others = [f"/dev/dri/{node.name}" for card, our in zip(cards, ours) if any(ours) and not our for node in card.iterdir() if os.path.exists(f"/dev/dri/{node.name}")]
         self.running.append(subprocess.Popen(
-            ["kwin_wayland", "--virtual", "--width", str(self.size[0]), "--height", str(self.size[1]), "--no-lockscreen", "--socket", "desk"],
+            [*(["bwrap", "--dev-bind", "/", "/"] if others else []), *(part for node in others for part in ("--bind", "/dev/null", node)),
+             "kwin_wayland", "--virtual", "--width", str(self.size[0]), "--height", str(self.size[1]), "--no-lockscreen", "--socket", "desk"],
             env=env | dict(XDG_CACHE_HOME=str(self.tmp / "cache"), KWIN_WAYLAND_NO_PERMISSION_CHECKS="1", KWIN_SCREENSHOT_NO_PERMISSION_CHECKS="1"),
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True))  # KWin outlives the bwrap it came from, unless both are ended
         self.wait(lambda: (self.tmp / "desk").exists(), "KWin")
         connection = dbus.bus.BusConnection(address)
         self.wait(lambda: connection.name_has_owner("org.kde.KWin"), "KWin's bus name")
