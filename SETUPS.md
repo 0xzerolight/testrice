@@ -248,6 +248,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Awesome Dotfiles](https://github.com/WillPower3309/awesome-dotfiles) by WillPower3309 · awesome · 3 min · 0.7 GB
 
+## winxp
+
+![winxp](https://github.com/user-attachments/assets/e794e3e5-26a0-4159-9e1b-3bac0059c146)
+
+[Windows XP Total Conversion](https://github.com/rozniak/xfce-winxp-tc) by rozniak · Xfce · 4 min · 0.6 GB
+
 ## yami
 
 ![yami](https://raw.githubusercontent.com/Trendorin/yami/main/.github/assets/desktop-en.webp)

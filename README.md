@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
-<a href="SETUPS.md"><img src="https://img.shields.io/badge/setups-42-8a2be2.svg" alt="42 setups"></a>
+<a href="SETUPS.md"><img src="https://img.shields.io/badge/setups-43-8a2be2.svg" alt="43 setups"></a>
 <a href="https://github.com/0xzerolight/testrice/stargazers"><img src="https://img.shields.io/github/stars/0xzerolight/testrice?style=social" alt="GitHub stars"></a>
 </p>
 

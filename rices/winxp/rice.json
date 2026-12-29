@@ -1,0 +1,13 @@
+{
+  "title": "Windows XP Total Conversion",
+  "author": "rozniak",
+  "look": "Windows XP, rebuilt on Xfce: its taskbar, Start menu, windows and small programs",
+  "repo": "https://github.com/rozniak/xfce-winxp-tc",
+  "wm": "Xfce",
+  "start": "startxfce4",
+  "ready": "wintc-taskband",
+  "hint": "The Start button opens the menu, Super+R the Run window, Super+E the files.",
+  "try": ["hold 45 935", "super+r", "esc", "super+e"],
+  "steps": ["yay -S xfce4 lightdm plymouth xfce-winxp-tc-git", "sudo wsetupx --aur   (changes how the computer starts; made for a fresh one with GRUB)", "Restart, and click through the setup that opens"],
+  "minutes": 4
+}
