@@ -1,0 +1,13 @@
+{
+  "title": "Ambxst",
+  "author": "Axenide",
+  "look": "Dark pills along the top of a bright wallpaper, and a notch in their middle that everything unfolds from",
+  "repo": "https://github.com/Axenide/Ambxst",
+  "wm": "Hyprland",
+  "ready": "namespace: ambxst",
+  "settings": ".config/hypr/hyprland.lua",
+  "hint": "Super opens the launcher (type kitty for a terminal), Super+D the dashboard, Super+, the wallpapers, Super+Shift+C the settings, Super+Tab shows all windows.",
+  "try": ["super", "k", "i", "enter", "super+d", "super+d", "super+,", "super+,", "super+shift+c", "super+tab"],
+  "steps": ["curl -fsSL get.axeni.de/ambxst | sh", "ambxst install hyprland", "ambxst"],
+  "minutes": 3
+}

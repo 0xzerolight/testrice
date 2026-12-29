@@ -14,6 +14,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [AeroThemePlasma](https://github.com/aeroshell-desktop/aerothemeplasma) by WackyIdeas and the AeroShell contributors · KDE Plasma · 10 min · 1.5 GB
 
+## ambxst
+
+![ambxst](https://raw.githubusercontent.com/Axenide/Ambxst/main/assets/screenshots/1.png)
+
+[Ambxst](https://github.com/Axenide/Ambxst) by Axenide · Hyprland · 3 min · 1.5 GB
+
 ## caelestia
 
 ![caelestia](assets/setups/caelestia.webp)
