@@ -218,6 +218,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Ryoku](https://github.com/Ryoku-dev/ryoku) by the Ryoku team · Hyprland · 10 min · 6.3 GB
 
+## saimoom
+
+![saimoom](https://raw.githubusercontent.com/saimoomedits/dotfiles/main/.github/assets/preview.png)
+
+[saimoom's dotfiles](https://github.com/saimoomedits/dotfiles) by saimoomedits · awesome · 3 min · 1.1 GB
+
 ## serpantinum
 
 ![serpantinum](https://raw.githubusercontent.com/ilyamiro/serpantinum/master/docs/assets/previews/preview_1.png)
