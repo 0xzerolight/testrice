@@ -44,6 +44,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Caelestia KDE](https://github.com/caelestia-kde/caelestia) by ladybug-me, 0xSolanaceae and the Caelestia KDE contributors · KDE Plasma · 19 min · 6.7 GB
 
+## chadwm
+
+![chadwm](https://raw.githubusercontent.com/siduck/chadwm/screenshots/screenshots/chadwm.png)
+
+[chadwm](https://github.com/siduck/chadwm) by siduck · dwm · 4 min · 1.0 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
