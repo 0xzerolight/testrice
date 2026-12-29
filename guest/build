@@ -37,8 +37,9 @@ sudo sed -i '1a auth sufficient pam_permit.so' /etc/pam.d/chsh
 sudo btrfs filesystem mkswapfile --size 8g /swap/build
 sudo swapon /swap/build
 # What was compiled for one setup is there for the next: makepkg and the AUR helpers take a finished package of the same version.
+# A subvolume of its own, because an installer may take snapshots of / and they would keep every setup's packages in the image.
 built=/var/tmp/built
-mkdir -p $built
+sudo btrfs subvolume create $built
 sudo cp -rn /run/pkg/built/. $built/ 2>/dev/null || true
 sudo chown -R "$USER": $built
 export PKGDEST=$built
