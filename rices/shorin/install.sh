@@ -3,10 +3,8 @@
 sudo mkdir /swap/pkg
 sudo sed -i '/^CacheDir/a CacheDir = /swap/pkg/' /etc/pacman.conf
 sudo mount -o remount,bind,ro /run/pkg
-# It brings a yay of its own, and the machine's is in its way. And it turns on Chinese in Arch's list of languages, which
-# the machine has only in English.
+# It brings a yay of its own, and the machine's is in its way.
 sudo pacman -Rns --noconfirm yay-bin
-echo '#zh_CN.UTF-8 UTF-8' | sudo tee -a /etc/locale.gen
 # The author's step. In the menu of desktops the sixth is taken, Shorin Niri; in that of the extras only the first, his
 # package repository, which saves compiling (the others are for real hardware, or a long list of applications). No login
 # screen and no restart, because testrice starts the desktop itself. The other questions answer themselves after a minute.

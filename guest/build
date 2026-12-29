@@ -22,7 +22,12 @@ sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000${by_hand:
 sudo bash /run/testrice/guest/mirror
 # The network needs a moment after the start. Five minutes without the mirrors is the end, with pacman's own words in the log.
 timeout --foreground 300 bash -c 'until sudo pacman -Sy; do sleep 1; done'
-sudo pacman -Su --noconfirm
+# cloud-init left only English in Arch's list of languages, and an installer that turns on another one there gets none.
+# Installed again without it, glibc brings the whole list, with every language turned off.
+sudo rm /etc/locale.gen
+sudo pacman -Su --noconfirm glibc
+sudo sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+sudo locale-gen
 # What guest/session starts an X11 setup with, and asks what is on its screen.
 [ -n "$by_hand" ] || [ "$(said wm)" != x11 ] || sudo pacman -S --noconfirm --needed xorg-server xorg-xinit xorg-xwininfo
 # chsh asks for a password that sudo does not need, and an installer that changes the shell would wait for it.
