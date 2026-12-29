@@ -581,7 +581,7 @@ def main():
     p.add_argument("rice", nargs="?", metavar="SETUP", help="a name from the list, a link, OWNER/REPO or a folder")
     p.add_argument("--size", metavar="WIDTHxHEIGHT", help="a window of this size instead of full screen")
     one = p.add_mutually_exclusive_group()
-    one.add_argument("--update", action="store_true", help="install its newest version; without SETUP, testrice's own")
+    one.add_argument("--update", action="store_true", help="install its newest version, or go back into one installed by hand; without SETUP, testrice's own")
     one.add_argument("--remove", action="store_true", help="delete it; without SETUP, testrice and all of them")
     # For the tests: no window. The value, if any, is the graphics card to draw on.
     p.add_argument("--headless", nargs="?", const="", help=argparse.SUPPRESS)
