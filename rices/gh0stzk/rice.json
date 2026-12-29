@@ -1,12 +1,10 @@
 {
   "title": "gh0stzk's dotfiles",
   "author": "gh0stzk",
-  "look": "Eighteen different desktops in one, switched with a key",
   "repo": "https://github.com/gh0stzk/dotfiles",
   "wm": "bspwm",
   "ready": "polybar|eww",
   "hint": "Alt+Space chooses among the eighteen, Super+Enter opens a terminal, Super+Space the launcher, Alt+F1 the list of keys.",
   "try": ["alt+space", "esc", "super+space", "esc", "super+enter", "alt+f1"],
-  "steps": ["curl -LO http://gh0stzk.github.io/dotfiles/RiceInstaller", "chmod +x RiceInstaller && ./RiceInstaller"],
   "minutes": 5
 }

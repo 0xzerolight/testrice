@@ -1,13 +1,11 @@
 {
   "title": "Ryoku",
   "author": "the Ryoku team",
-  "look": "Dark and sculpted: a statue on the wallpaper, a dock, and panels that take the wallpaper's colours",
   "repo": "https://github.com/Ryoku-dev/ryoku",
   "wm": "Hyprland",
   "ready": "ryoku-bar",
   "settings": ".config/hypr/user.lua",
   "hint": "Super+Q closes the welcome screen. Super+Space opens the launcher, Super+Enter a terminal, Super+Esc the sidebar, Super+Tab the workspaces, Super+W the wallpapers, Super+, the settings, Super+K the list of keys.",
   "try": ["super+q", "super+space", "esc", "super+esc", "super+esc", "super+tab", "esc", "super+enter", "super+w", "esc", "super+k", "esc", "super+,"],
-  "steps": ["curl -fsSL https://raw.githubusercontent.com/Ryoku-dev/ryoku/main/ryoku-shell-installer/install.sh | bash"],
   "minutes": 10
 }

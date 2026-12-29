@@ -1,7 +1,6 @@
 {
   "title": "HyprYou",
   "author": "koeqaife",
-  "look": "Material You as on a phone: a slim solid bar, rounded sheets, colours from the wallpaper",
   "repo": "https://github.com/koeqaife/hyprland-material-you",
   "wm": "Hyprland",
   "start": "start-hyprland -- --config /usr/share/hypryou/hyprland/main.lua",
@@ -9,6 +8,5 @@
   "settings": ".config/hypryou/hyprland.lua",
   "hint": "Super+Space opens the launcher, Super+Enter a terminal, Super+W the sidebar, Super+D the settings, Super+/ the list of keys.",
   "try": ["super+space", "esc", "super+w", "esc", "super+/", "esc", "super+enter", "super+d"],
-  "steps": ["yay -S hypryou hypryou-utils alacritty tela-circle-icon-theme-nord ttf-meslo-nerd-font-powerlevel10k satty", "then choose HyprYou on the login screen"],
   "minutes": 5
 }

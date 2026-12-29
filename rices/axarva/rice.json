@@ -1,12 +1,10 @@
 {
   "title": "Axarva's dotfiles",
   "author": "Axarva",
-  "look": "Black rounded cards over a low-poly mountain, with a sidebar and a dashboard of widgets",
   "repo": "https://github.com/Axarva/dotfiles-2.0",
   "wm": "xmonad",
   "ready": "tint2",
   "hint": "Super+O opens the launcher, Super+Shift+Enter a terminal, Super+S the sidebar and Super+P the dashboard; with Shift they close again. If the dashboard stays, type pkill eww in a terminal.",
   "try": ["super+o", "esc", "super+s", "super+shift+s", "super+p", "super+shift+p", "super+shift+enter", "super+shift+q"],
-  "steps": ["git clone https://github.com/Axarva/dotfiles-2.0.git", "cd dotfiles-2.0 && ./install-on-arch.sh"],
   "minutes": 3
 }

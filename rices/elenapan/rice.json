@@ -1,7 +1,6 @@
 {
   "title": "elena's dotfiles",
   "author": "elenapan",
-  "look": "Dark and cozy, with small coloured icons along the bottom and a sidebar for the clock, the calendar and the music",
   "repo": "https://github.com/elenapan/dotfiles",
   "wm": "SwayFX",
   "session": "wayland",
@@ -9,6 +8,5 @@
   "ready": "^python .*/eww/",
   "hint": "Super+D opens the launcher, Super+Enter a terminal, Super+T the sidebar, where Tab turns the page, Super+Shift+X the power menu.",
   "try": ["super+d", "esc", "super+enter", "super+t", "tab", "tab", "esc", "super+shift+x"],
-  "steps": ["yay -S swayfx python-i3ipc eww rofi dunst libnotify notify-send.sh jq inotify-tools light wget acpid swaybg slurp grim sway-contrib playerctl imagemagick gammastep kdeconnect kitty iproute2 unzip inetutils", "unzip -d ~/.local/share/fonts ~/Downloads/elenapan-dotfiles-fonts.zip   (the README links it)", "git clone https://github.com/elenapan/dotfiles && cd dotfiles", "cp -r config/{sway,eww,dunst,fontconfig,kitty,rofi} ~/.config", "cp /path/to/your/wallpaper ~/.local/share/wallpaper", "sway"],
   "minutes": 3
 }

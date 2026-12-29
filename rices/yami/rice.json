@@ -1,12 +1,10 @@
 {
   "title": "Yami",
   "author": "Trendorin",
-  "look": "Pixel art: every edge, letter and icon drawn in whole pixels",
   "repo": "https://github.com/Trendorin/yami",
   "wm": "niri",
   "ready": "yami-bar",
   "hint": "Super+Space opens the launcher, Super+T a terminal, Super+A the control centre, Super+S the settings, Super+Tab shows all windows.",
   "try": ["super+space", "esc", "super+a", "super+a", "super+t", "super+s", "super+tab"],
-  "steps": ["bash <(curl -fsSL https://raw.githubusercontent.com/Trendorin/yami/main/install.sh)"],
   "minutes": 2
 }

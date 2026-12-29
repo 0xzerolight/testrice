@@ -1,7 +1,6 @@
 {
   "title": "Denial",
   "author": "Doctor Logix",
-  "look": "Panels of dark glass over the wallpaper, on a desktop that is set up with the mouse",
   "repo": "https://github.com/denialwm/denial",
   "wm": "Denial",
   "session": "wayland",
@@ -9,6 +8,5 @@
   "ready": "^Output",
   "hint": "Super opens the launcher, with a terminal and the settings in it, Super+A shows all windows, Super+Alt+P the colours of the screen, Super+K closes a window. Super+L locks: the password is rice.",
   "try": ["super+k", "super", "enter", "super", "enter", "super+a", "super+a", "super+alt+p", "super+alt+p", "super+l"],
-  "steps": ["curl -fsSL https://install.denialwm.org | sh", "sudo pacman -Syu denial"],
   "minutes": 1
 }

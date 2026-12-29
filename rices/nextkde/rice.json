@@ -1,7 +1,6 @@
 {
   "title": "NextKDE",
   "author": "SuceV587 and the NextKDE contributors",
-  "look": "Liquid glass over KDE Plasma: a bar, a floating dock and widgets on the desktop",
   "repo": "https://github.com/NextKde/NextKde",
   "wm": "KDE Plasma",
   "session": "wayland",
@@ -9,6 +8,5 @@
   "ready": "quickshell panel",
   "hint": "Super+Space opens the launcher, Ctrl+Alt+T a terminal, Super+B the control centre, Super+Shift+Space finds an open window, Super+Tab shows them all. Super+L locks, as do five minutes without a key: the password is rice.",
   "try": ["super+space", "esc", "ctrl+alt+t", "super+b", "super+b", "super+shift+space", "esc", "super+tab", "super+tab", "super+l"],
-  "steps": ["sudo pacman -S --needed   and the packages listed for Arch Linux in docs/GettingStarted.md", "git clone --depth 1 https://github.com/SuceV587/NextKde.git", "cd NextKde", "./tools/kosctl update && ./tools/kosctl doctor && ./tools/kosctl install && ./tools/kosctl start"],
   "minutes": 4
 }

@@ -1,7 +1,6 @@
 {
   "title": "nwg-shell",
   "author": "Piotr Miller",
-  "look": "Two slim black panels, a full-screen grid of programs, and a settings app for everything sway leaves to a text file",
   "repo": "https://github.com/nwg-piotr/nwg-shell",
   "wm": "sway",
   "session": "wayland",
@@ -9,6 +8,5 @@
   "ready": "^swaync-client -s",
   "hint": "Super opens the launcher, Super+S the settings, Super+Enter a terminal, Super+C the notifications, Alt+C the clipboard, Super+F1 lists all the keys.",
   "try": ["super", "esc", "super+s", "super+f1", "super+f1", "super+enter", "super+c", "super+c", "alt+c"],
-  "steps": ["sudo pacman -S firefox thunar typobuster", "sudo pacman -S nwg-shell", "nwg-shell-installer -a", "sway"],
   "minutes": 2
 }

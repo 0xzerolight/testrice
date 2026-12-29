@@ -1,13 +1,11 @@
 {
   "title": "Dusky",
   "author": "dusklinux",
-  "look": "Dark and light on memory: a settings app, a quick panel and a wallpaper browser of its own, twenty bars to choose from",
   "repo": "https://github.com/dusklinux/dusky",
   "wm": "Hyprland",
   "ready": "waybar",
   "settings": ".config/hypr/edit_here/hyprland.lua",
   "hint": "Alt+Space opens the launcher, Super+Q a terminal, Super+Space the settings, Alt+V the quick panel, Alt+4 the wallpapers, Ctrl+Shift+Space the list of keys.",
   "try": ["alt+space", "esc", "super+space", "alt+v", "alt+v", "ctrl+shift+space", "esc", "super+q", "alt+4"],
-  "steps": ["git clone --bare --depth 1 https://github.com/dusklinux/dusky.git ~/dusky", "git --git-dir=$HOME/dusky/ --work-tree=$HOME checkout -f", "~/user_scripts/arch_setup_scripts/orchestrator.sh"],
   "minutes": 40
 }

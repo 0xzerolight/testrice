@@ -1,13 +1,11 @@
 {
   "title": "Tyde",
   "author": "FyshOS",
-  "look": "A young desktop written from scratch in Go: a slim dark bar on either side of a sunset over the sea",
   "repo": "https://github.com/FyshOS/tyde",
   "wm": "Tyde",
   "start": "tyde_runner",
   "ready": "Tyde Desktop",
   "hint": "Get Started closes the welcome. Super+Space opens the launcher (type al and Enter for a terminal), Super+2 the second desktop, Super+1 the first, Super+. the emoji.",
   "try": ["hold 872 662", "super+space", "a", "l", "enter", "super+2", "super+1", "super+."],
-  "steps": ["sudo pacman -S go xorg-server-devel libxcursor libxrandr libxinerama libxi wayland libxkbcommon", "git clone https://github.com/fyshos/tyde", "cd tyde && make && sudo make install", "then choose Tyde at the login screen"],
   "minutes": 6
 }

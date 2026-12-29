@@ -1,15 +1,10 @@
 {
   "title": "saimoom's dotfiles",
   "author": "saimoomedits",
-  "look": "Quiet and nearly black: a slim bar down the left side, a rounded control centre and bare white trees",
   "repo": "https://github.com/saimoomedits/dotfiles",
   "wm": "awesome",
   "ready": "Awesome drawin",
   "hint": "Super+E opens the launcher, Super+Enter a terminal, Super+A the control centre, Super+V the exit screen. Super+D locks the screen; the password is rice.",
   "try": ["super+e", "esc", "super+a", "super+a", "super+enter", "super+v", "esc", "super+d"],
-  "steps": ["yay -S awesome-git picom-git alacritty rofi upower playerctl ...   (the whole list is in the README)",
-            "git clone --recurse-submodules https://github.com/saimoomedits/dotfiles.git && cd dotfiles",
-            "cp -rf .config/* ~/.config/",
-            "then copy the fonts, scripts and themes from extras as the README says"],
   "minutes": 3
 }

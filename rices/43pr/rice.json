@@ -1,13 +1,11 @@
 {
   "title": "43PR dotfiles",
   "author": "43PR",
-  "look": "Slim tabs at the edges of the screen, coloured from the wallpaper, and menus to change all of it",
   "repo": "https://github.com/43PR/dotfiles",
   "wm": "Hyprland",
   "ready": "quickshell",
   "settings": ".config/hypr/monitors.lua",
   "hint": "Super+D opens the launcher, Super+T a terminal, Super+I the settings, Super+W the wallpapers, Super+S the side panel.",
   "try": ["super+d", "esc", "super+i", "super+i", "super+w", "esc", "super+s", "super+s", "super+t"],
-  "steps": ["git clone https://github.com/43PR/dotfiles.git", "cd dotfiles && ./install.sh"],
   "minutes": 2
 }

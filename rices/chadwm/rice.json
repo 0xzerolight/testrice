@@ -1,13 +1,11 @@
 {
   "title": "chadwm",
   "author": "siduck",
-  "look": "dwm made pretty: a slim bar with coloured labels, gaps between the windows and a panel of small dials",
   "repo": "https://github.com/siduck/chadwm",
   "wm": "dwm",
   "start": "~/.config/chadwm/scripts/run.sh",
   "ready": "\"dwm\"",
   "hint": "Super+C opens the launcher, Super+Enter a terminal, Super+Shift+F shows one window at a time, with tabs, and Super+T all again. The four squares in the bar open the panel.",
   "try": ["super+c", "esc", "super+enter", "super+enter", "super+enter", "super+shift+f", "super+t", "super+2", "hold 275 60"],
-  "steps": ["sudo pacman -S dash imlib2 libxft libxinerama xorg-xsetroot xorg-xrdb xorg-xset picom feh acpi rofi ttf-jetbrains-mono-nerd ttc-iosevka gd && yay -S eww", "git clone https://github.com/siduck/chadwm --depth 1 ~/.config/chadwm", "cp -r ~/.config/chadwm/{eww,rofi} ~/.config && cp ~/.config/chadwm/.Xresources ~", "cd ~/.config/chadwm/chadwm && sudo make install", "git clone https://github.com/siduck/st && cd st && sudo make install   (the terminal)", "curl -L --create-dirs -o ~/Pictures/wall/gruv.png https://raw.githubusercontent.com/siduck/chadwm/screenshots/screenshots/chad.png   (the README's wallpaper)", "sudo ln -s ~ /home/siduck   (where the bar's panel icon looks for the panel)", "startx ~/.config/chadwm/scripts/run.sh"],
   "minutes": 4
 }

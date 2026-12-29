@@ -1,12 +1,10 @@
 {
   "title": "Noctalia",
   "author": "the Noctalia team",
-  "look": "Calm and rounded, on a desktop whose windows sit side by side on an endless strip",
   "repo": "https://github.com/noctalia-dev/noctalia",
   "wm": "niri",
   "ready": "noctalia-bar",
   "hint": "Super+Space opens the launcher, Super+T a terminal, Super+S the control centre, Super+O shows all windows.",
   "try": ["super+space", "esc", "super+s", "super+s", "super+t", "super+o"],
-  "steps": ["sudo pacman -S niri noctalia", "then add the lines from https://docs.noctalia.dev/noctalia/compositor-settings/niri/ to ~/.config/niri/config.kdl"],
   "minutes": 1
 }

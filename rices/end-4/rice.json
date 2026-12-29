@@ -1,13 +1,11 @@
 {
   "title": "illogical-impulse",
   "author": "end-4",
-  "look": "Google's Material look on a tiling desktop: everything takes its colours from the wallpaper",
   "repo": "https://github.com/end-4/dots-hyprland",
   "wm": "Hyprland",
   "ready": "quickshell:bar",
   "settings": ".config/hypr/custom/general.lua",
   "hint": "Super opens the overview, Super+Enter a terminal, Super+/ the list of keys.",
   "try": ["super", "super", "super+/", "super+/", "super+enter"],
-  "steps": ["bash <(curl -s https://ii.clsty.link/get)"],
   "minutes": 10
 }

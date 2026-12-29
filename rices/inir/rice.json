@@ -1,12 +1,10 @@
 {
   "title": "iNiR",
   "author": "snowarch",
-  "look": "Google's Material look over scrolling windows, and four other desktops to change to at a key",
   "repo": "https://github.com/snowarch/iNiR",
   "wm": "niri",
   "ready": "quickshell:bar",
   "hint": "Esc closes the welcome. Super+Space opens the launcher, Super+T a terminal, Super+, the settings, Super+/ the list of keys, Super+Shift+W changes to the next of its five looks.",
   "try": ["esc", "super+space", "super+space", "super+/", "super+/", "super+,", "super+,", "super+t", "super+shift+w"],
-  "steps": ["git clone https://github.com/snowarch/inir.git", "cd inir", "./setup install"],
   "minutes": 10
 }

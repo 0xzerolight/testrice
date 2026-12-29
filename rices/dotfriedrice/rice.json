@@ -1,12 +1,10 @@
 {
   "title": "DotFriedRice",
   "author": "Nick Janetakis",
-  "look": "Dark and sharp-edged, made for the keyboard: a thin bar over terminal programs in one set of colours",
   "repo": "https://github.com/nickjj/dotfriedrice",
   "wm": "niri",
   "ready": "waybar",
   "hint": "Enter closes the welcome. Super+Space opens the launcher, Super+Alt+T a terminal, Super+Alt+H the system monitor, Super+/ the list of keys, Super+Ctrl+\\ changes the theme, Super+O shows all windows. Caps Lock and Esc are swapped.",
   "try": ["enter", "super+space", "super+q", "super+alt+t", "super+alt+h", "super+ctrl+\\", "super+\\", "super+o", "super+o", "super+/"],
-  "steps": ["bash <(curl -fsSL https://raw.githubusercontent.com/nickjj/dotfriedrice/master/bootstrap)", "then choose 2, the command line and the niri desktop"],
   "minutes": 7
 }

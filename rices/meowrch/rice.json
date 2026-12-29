@@ -1,7 +1,6 @@
 {
   "title": "Meowrch",
   "author": "DIMFLIX",
-  "look": "A dark frame around the screen, menus that rise out of its edges, colours from the wallpaper",
   "repo": "https://github.com/meowrch/meowrch",
   "wm": "Hyprland",
   "start": "uwsm start -e -D Hyprland hyprland.desktop",
@@ -9,6 +8,5 @@
   "settings": ".config/hypr/userprefs.lua",
   "hint": "Super+A opens the launcher, Super+Enter a terminal, Super+W the wallpapers, Super+T the themes, Super+P the control centre.",
   "try": ["super+w", "esc", "super+a", "esc", "super+w", "esc", "super+t", "esc", "super+p", "esc", "super+enter"],
-  "steps": ["git clone https://github.com/meowrch/meowrch --depth 1 --single-branch", "cd meowrch && sh install.sh"],
   "minutes": 11
 }

@@ -1,13 +1,11 @@
 {
   "title": "ML4W OS",
   "author": "Stephan Raabe",
-  "look": "A friendly full desktop: bar, dock, a settings app for everything, colours from the wallpaper",
   "repo": "https://github.com/mylinuxforwork/dotfiles",
   "wm": "Hyprland",
   "ready": "waybar|quickshell",
   "settings": ".config/hypr/custom.lua",
   "hint": "Super+Ctrl+Enter opens the launcher, Super+Enter a terminal, Super+W the wallpapers, Super+Ctrl+S the sidebar.",
   "try": ["super+ctrl+enter", "esc", "super+w", "esc", "super+enter", "super+ctrl+s"],
-  "steps": ["bash <(curl -s https://ml4w.com/os/stable)"],
   "minutes": 3
 }

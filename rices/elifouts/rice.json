@@ -1,13 +1,11 @@
 {
   "title": "Eli's Dotfiles",
   "author": "Eli Fouts",
-  "look": "Glassy and see-through: a thin bar, a home screen and a music player, all in the colours of the wallpaper",
   "repo": "https://github.com/elifouts/Dotfiles",
   "wm": "Hyprland",
   "ready": "waybar|quickshell-bar",
   "settings": ".config/hypr/hyprland.lua",
   "hint": "Super opens the launcher, Super+Q a terminal, Alt+Tab the home screen, Alt+S the settings, Alt+W the wallpapers.",
   "try": ["super", "esc", "alt+tab", "alt+tab", "alt+s", "alt+s", "alt+w", "esc", "super+q"],
-  "steps": ["cd && git clone --depth 1 https://github.com/elifouts/Dotfiles.git", "cd ~/Dotfiles/InstallScripts", "chmod +x install.sh", "./install.sh"],
   "minutes": 7
 }

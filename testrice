@@ -14,7 +14,7 @@ MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kern
            "https://mirrors.dotsrc.org/archlinux", "https://mirror.leaseweb.net/archlinux", "https://mirrors.mit.edu/archlinux",
            "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
 PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
-NEEDED, ALLOWED = {"title", "author", "look", "repo", "steps", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
+NEEDED, ALLOWED = {"title", "author", "repo", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
 
 
 def die(text):
