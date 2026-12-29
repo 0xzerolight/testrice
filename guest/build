@@ -58,7 +58,7 @@ sudo rm /swap/build
 # testrice starts the desktop itself; a login screen that came with a setup would take its place.
 sudo systemctl set-default multi-user.target
 rm -rf ~/.cache/yay ~/.cache/paru ~/.cache/go-build ~/.cargo/{registry,git} ~/.cache/uv
-sudo rm -rf /var/lib/pacman/sync /tmp/* /var/tmp/* || true
+sudo rm -rf /tmp/* /var/tmp/* || true
 sudo sed -i 's|^CacheDir.*|#CacheDir = /var/cache/pacman/pkg/|' /etc/pacman.conf
 sudo journalctl --vacuum-size=1M || true
 # btrfs gives up the room of deleted files only when it next writes itself out, and fstrim skips it until then.
