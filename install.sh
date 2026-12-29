@@ -40,8 +40,12 @@ main() {
       next="testrice end-4   (in a new terminal)"
       if ! grep -qsxF "$line" "$file"; then
         mkdir -p "${file%/*}"
-        printf '\n%s\n' "$line" >>"$file"
-        say "Added ~/.local/bin to your PATH, in $file."
+        if { printf '\n%s\n' "$line" >>"$file"; } 2>/dev/null; then
+          say "Added ~/.local/bin to your PATH, in $file."
+        else  # home-manager's, for one
+          next="$bin/testrice end-4"
+          say "$file is read-only. To have ~/.local/bin in your PATH, add this to it:  ${line%  #*}"
+        fi
       fi
     fi
   fi
