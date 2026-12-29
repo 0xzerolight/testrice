@@ -52,7 +52,7 @@ sudo chown -R "$USER": $built
 export PKGDEST=$built
 if [ -n "$by_hand" ]; then
   trap : INT
-  bash /run/testrice/guest/byhand "$name" "$(said repo)"
+  bash /run/testrice/guest/byhand "$name" "$(said repo)" "$(said open)"
   stty -isig # Ctrl+C now would throw away what was just installed
   exec >&3 2>&1
   sudo rm -rf /usr/local/bin/giveup /var/cache/pacman/pkg/*

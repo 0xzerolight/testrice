@@ -74,6 +74,7 @@ def install(folder, choice):
     """By hand, with what goes wrong for people on the way: leaving too early, a restart, a last command that failed."""
     t = Terminal(str(folder), "--update")
     t.until("giveup .*\n", 300)
+    assert "exit      save it" in t.text, "it does not say that nothing opens after exit"
     t.until(r"\$ ")
     t.type("exit")
     t.until("Nothing to open yet")
@@ -140,6 +141,7 @@ def again(folder, choice):
 def giveup(folder):
     t = Terminal(str(folder))
     t.until("giveup .*\n", 300)
+    assert "exit      open the desktop" in t.text, "it does not say that the desktop opens after exit"
     t.until(r"\$ ")
     t.run("test -e ~/.config/install.sh && echo FOU''ND")
     assert "FOUND" in t.text, "the files are not in ~/.config itself"

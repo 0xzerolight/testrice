@@ -1,7 +1,7 @@
 #!/bin/bash
 # In place of an install.sh, for a setup that testrice does not know: a shell for the person who asked for it, and
 # afterwards a look at what they installed. What starts it is left in /etc/testrice, where guest/session finds it.
-name=$1 repo=$2
+name=$1 repo=$2 open=$3
 trap : INT # Ctrl+C at the question below is no reason to lose the installation
 cd ~
 
@@ -9,11 +9,12 @@ clear
 if [ ! -e /etc/testrice ]; then
   echo "Clean Arch with Hyprland, git and yay. Password: rice."
   echo "Install the setup as its README says:"
-  copy="a copy" exit="open the desktop" giveup="throw it away"
+  copy="a copy" giveup="throw it away"
 else
   echo "As you left it. Password: rice."
-  copy="copied again" exit="save it" giveup="leave it as it was"
+  copy="copied again" giveup="leave it as it was"
 fi
+[ "$open" = yes ] && exit="open the desktop" || exit="save it"
 echo
 if [[ $name == /* ]]; then
   sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000,ro folder /run/folder

@@ -354,7 +354,7 @@ def ready_image(name, update):
                   "-drive", f"if=virtio,format=raw,readonly=on,file.driver=vvfat,file.dir={HERE / 'guest/cloud-init'},file.label=cidata")
     with alone(image.stem[5:]):
         if (update or not image.exists()) and "custom" in rice:
-            build(image, base, name, 0, *tell("build", name), *tell("repo", rice["repo"]),
+            build(image, base, name, 0, *tell("build", name), *tell("repo", rice["repo"]), *tell("open", "no" if update else "yes"),
                   *(["-virtfs", f"local,path={name.replace(',', ',,')},mount_tag=folder,security_model=none,readonly=on"] if name[0] == "/" else []), by_hand=True)
         elif update or not image.exists():
             build(image, base, rice["title"], rice.get("minutes"), *tell("build", name), *tell("wm", kind(rice)))
