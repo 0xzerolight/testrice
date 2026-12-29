@@ -10,6 +10,8 @@ wm=$(said wm) ready=$(said ready) layout=$(said layout) variant=$(said variant) 
 # qemu's window shows 60 pictures a second, on any screen. The machine's screen makes four times as many: the window then
 # always finds one that is fresh, and those it shows lie evenly apart. Of 75 a second it left out every fifth, a stutter.
 rate=240
+# What an author drew for a screen of 1080 lines is half as large on one of 2160: there Hyprland and niri draw it twice the size.
+scale=$((${size#*x} < 2160 ? 1 : 2))
 
 nudge() {
   # qemu before 11 looks whether the graphics card has finished a picture only a hundred times a second, and whenever the
@@ -112,7 +114,7 @@ case $wm in
     cat >> "$settings" <<END
 
 hl.config({ input = { kb_layout = '$layout', kb_variant = '$variant' } })
-hl.monitor({ output = "Virtual-1", mode = "$size@$rate", position = "auto", scale = 1 })
+hl.monitor({ output = "Virtual-1", mode = "$size@$rate", position = "auto", scale = $scale })
 END
     start=$(said start)
     nudge
@@ -122,7 +124,7 @@ END
 
 output "Virtual-1" {
     mode custom=true "$size@$rate"
-    scale 1
+    scale $scale
 }
 END
     nudge
