@@ -38,6 +38,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Caelestia](https://github.com/caelestia-dots/caelestia) by soramane and the Caelestia contributors · Hyprland · 15 min · 3.4 GB
 
+## caelestia-kde
+
+![caelestia-kde](https://raw.githubusercontent.com/caelestia-kde/caelestia/main/assets/screenshots/desktop.webp)
+
+[Caelestia KDE](https://github.com/caelestia-kde/caelestia) by ladybug-me, 0xSolanaceae and the Caelestia KDE contributors · KDE Plasma · 19 min · 6.7 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)
