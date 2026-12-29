@@ -26,6 +26,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Linux Antiquity](https://github.com/diinki/linux-antiquity) by diinki · Hyprland · 3 min · 0.6 GB
 
+## axarva
+
+![axarva](https://raw.githubusercontent.com/Axarva/dotfiles-2.0/main/screenshots/sidebar.png)
+
+[Axarva's dotfiles](https://github.com/Axarva/dotfiles-2.0) by Axarva · xmonad · 3 min · 0.9 GB
+
 ## caelestia
 
 ![caelestia](assets/setups/caelestia.webp)
