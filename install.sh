@@ -25,6 +25,7 @@ main() {
   mv "$app.new" "$app"
   ln -sfn "$app/testrice" "$bin/testrice"
 
+  # testrice --remove looks for these very lines: off_path() there changes with them.
   if [[ :$PATH: != *:$bin:* ]]; then
     line='export PATH="$PATH:$HOME/.local/bin"  # for testrice'
     case ${SHELL##*/} in

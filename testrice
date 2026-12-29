@@ -499,6 +499,22 @@ def update_testrice():
     os.execvp("bash", ["bash", "-c", fetched(INSTALLER, "testrice").decode()])
 
 
+def off_path():
+    """Takes back what install.sh wrote to a shell's settings: this line, and the empty one above it."""
+    home, config = pathlib.Path.home(), os.environ.get("XDG_CONFIG_HOME") or pathlib.Path.home() / ".config"
+    for file in (home / ".bashrc", pathlib.Path(os.environ.get("ZDOTDIR") or home, ".zshrc"), pathlib.Path(config, "fish/config.fish")):
+        line = b"fish_add_path --append --path ~/.local/bin" if file.suffix == ".fish" else b'export PATH="$PATH:$HOME/.local/bin"'
+        had = file.read_bytes() if file.exists() else b""
+        left = re.sub(rb"(^\n)?^" + re.escape(line) + rb"  # for testrice(\n|\Z)", b"", had, flags=re.M)
+        if left == had:
+            continue
+        if left or file.is_symlink():
+            file.write_bytes(left)
+        else:
+            file.unlink()  # there was none before
+        print(f"Took ~/.local/bin out of your PATH, in {file}.")
+
+
 def remove_testrice():
     installed()
     if running(f"{CACHE}/"):
@@ -515,6 +531,7 @@ def remove_testrice():
     link = pathlib.Path.home() / ".local/bin/testrice"
     if link.resolve() == SELF:
         link.unlink()
+    off_path()
     shutil.rmtree(HERE)
     print(f"Removed testrice, {size} freed.")
 
