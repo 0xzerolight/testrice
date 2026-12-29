@@ -230,6 +230,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro · Hyprland · 4 min · 2.3 GB
 
+## shorin
+
+![shorin](https://raw.githubusercontent.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide/main/pictures/waybar-top.png)
+
+[Shorin Niri](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide) by SHORiN-KiWATA · niri · 6 min · 3.6 GB
+
 ## yami
 
 ![yami](https://raw.githubusercontent.com/Trendorin/yami/main/.github/assets/desktop-en.webp)

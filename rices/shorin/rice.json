@@ -1,0 +1,12 @@
+{
+  "title": "Shorin Niri",
+  "author": "SHORiN-KiWATA",
+  "look": "In Chinese: a slim bar in the wallpaper's colours, one of two wallpapers at random, windows side by side on an endless strip",
+  "repo": "https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide",
+  "wm": "niri",
+  "ready": "waybar",
+  "hint": "Super+Z opens the launcher, Super+T a terminal, Super+Alt+W the wallpapers, Super+O shows all windows, Super+Shift+/ the list of keys.",
+  "try": ["super+z", "esc", "super+t", "super+alt+w", "super+o", "super+o", "super+shift+/"],
+  "steps": ["curl -L shorin.xyz/archsetup | bash", "then choose Shorin_Niri in its menu"],
+  "minutes": 6
+}
