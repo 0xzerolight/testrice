@@ -1,0 +1,13 @@
+{
+  "title": "Hotfiles",
+  "author": "syndrizzle",
+  "look": "Dark and rounded, with a taskbar, a dock and a big clock over the sea",
+  "repo": "https://github.com/syndrizzle/hotfiles",
+  "wm": "FVWM",
+  "start": "sh ~/.xinitrc",
+  "ready": "Eww - panel",
+  "hint": "Super+Enter opens a terminal, Super+F the files, Ctrl+Space the search. In the bar the circle shows all programs, the bell the notifications, the battery the system menu; click the background for the menu.",
+  "try": ["super+f", "super+enter", "ctrl+space", "esc", "hold 68 912", "esc", "hold 237 912", "hold 237 912", "hold 1404 912", "hold 1404 912", "hold 1300 200"],
+  "steps": ["git clone https://github.com/syndrizzle/hotfiles.git -b fvwm", "then the steps of its README: the packages, the GTK theme, the folders copied into your home"],
+  "minutes": 10
+}

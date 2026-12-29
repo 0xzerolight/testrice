@@ -128,6 +128,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [the glorious dotfiles](https://github.com/eromatiya/the-glorious-dotfiles) by eromatiya · awesome · 2 min · 1.3 GB
 
+## hotfiles
+
+![hotfiles](https://i.imgur.com/7lG8QRE.jpg)
+
+[Hotfiles](https://github.com/syndrizzle/hotfiles) by syndrizzle · FVWM · 10 min · 1.9 GB
+
 ## hyde
 
 ![hyde](https://raw.githubusercontent.com/HyDE-Project/HyDE/master/Source/assets/rofi_style_1.png)
