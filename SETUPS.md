@@ -74,6 +74,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Denial](https://github.com/denialwm/denial) by Doctor Logix · Denial · 1 min · 0.4 GB
 
+## direwolf
+
+![direwolf](https://raw.githubusercontent.com/ibrahimbutt/direwolf-arch-rice/master/images/finishedsetup.png)
+
+[Direwolf](https://github.com/ibrahimbutt/direwolf-arch-rice) by Ibrahim Butt · i3 · 3 min · 0.4 GB
+
 ## dux
 
 ![dux](https://github.com/user-attachments/assets/203a9678-c3b7-4720-bb97-853a511ac5c8)

@@ -1,0 +1,12 @@
+{
+  "title": "Direwolf",
+  "author": "Ibrahim Butt",
+  "look": "A white wolf on purple and blue, a thin dark bar and nothing else: i3 at its barest",
+  "repo": "https://github.com/ibrahimbutt/direwolf-arch-rice",
+  "wm": "i3",
+  "ready": "polybar",
+  "hint": "Alt+Enter opens a terminal, Alt+D the launcher, Alt+2 the second workspace.",
+  "try": ["alt+enter", "alt+enter", "alt+d", "esc", "alt+2"],
+  "steps": ["follow the guide at https://github.com/ibrahimbutt/direwolf-arch-rice#lets-get-cooking"],
+  "minutes": 3
+}
