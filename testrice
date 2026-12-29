@@ -560,12 +560,12 @@ def main():
     rice, installing = RICES[args.rice], args.update or not image_of(args.rice).exists()
     if installing and "custom" in rice:
         if not (sys.stdin.isatty() and sys.stdout.isatty()):
-            die(f"{args.rice} is installed by hand: run this in a terminal.")
+            die("installing by hand needs a terminal.")
         if args.rice[0] == "/" and not os.path.isdir(args.rice):
             die(f"no folder {args.rice}.")
     check(not args.update and args.headless is None, installing)
     if installing:
-        print(f"Installing {args.rice} by hand, in this terminal." if "custom" in rice else
+        print(f"Installing {args.rice} by hand." if "custom" in rice else
               f"Installing {credit(args.rice)}" + (f", about {rice['minutes']} min." if "minutes" in rice else "."))
     ready_passt()
     image = ready_image(args.rice, args.update)

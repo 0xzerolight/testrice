@@ -6,25 +6,25 @@ trap : INT # Ctrl+C at the question below is no reason to lose the installation
 cd ~
 
 clear
-echo "Inside the machine: plain Arch with Hyprland, git and yay. sudo asks no password; yours is rice."
-echo "Install it as its author says:"
+echo "Clean Arch with Hyprland, git and yay. Password: rice."
+echo "Install the setup as its README says:"
 echo
 if [[ $name == /* ]]; then
   sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000,ro folder /run/folder
   sudo cp -r --no-preserve=ownership /run/folder "$HOME/${name##*/}"
   sudo chown -R "$USER": "$HOME/${name##*/}"
   sudo umount /run/folder
-  echo "    ~/${name##*/}, a copy of your folder"
+  echo "    ~/${name##*/} (a copy)"
 else
   echo "    $repo"
 fi
 cat <<'END'
 
-A Hyprland setup needs a ~/.config/hypr/hyprland.lua; one with only hyprland.conf no longer runs on Arch.
-The screen is called Virtual-1.
+Hyprland needs ~/.config/hypr/hyprland.lua; hyprland.conf alone no longer works.
+Monitor: Virtual-1.
 
-  exit      opens the desktop
-  giveup    throws it away
+  exit      open the desktop
+  giveup    throw it away
 
 END
 
@@ -41,7 +41,7 @@ END
 sudo tee /run/systemd/system/no-restart.service >/dev/null <<'END'
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/echo "No restart needed here. When it is installed, type exit."
+ExecStart=/usr/bin/echo "No restart needed. Type exit when done."
 StandardOutput=file:/dev/hvc0
 END
 sudo tee /run/polkit-1/rules.d/testrice.rules >/dev/null <<'END'
@@ -66,7 +66,7 @@ desktops() { # what can be started: one a line, as WM|COMMAND|DESKTOP NAMES|NAME
     esac
     echo "$wm|$start|$(of DesktopNames)|$(of Name)"
   done | awk -F'|' '!seen[$1 $2]++'
-  [ ! -e ~/.xinitrc ] || echo 'x11|sh ~/.xinitrc||what your ~/.xinitrc starts'
+  [ ! -e ~/.xinitrc ] || echo 'x11|sh ~/.xinitrc||~/.xinitrc'
 }
 
 while :; do
@@ -75,9 +75,9 @@ while :; do
   echo
   if [ ${#found[@]} = 0 ]; then
     if [ -e ~/.config/hypr/hyprland.conf ]; then
-      echo "Only a hyprland.conf here, no hyprland.lua: it cannot run on Arch's Hyprland. giveup throws it away."
+      echo "hyprland.conf alone no longer works. Add a hyprland.lua, or giveup."
     else
-      echo "Nothing to open yet: no hyprland.lua, no other desktop, no ~/.xinitrc. Go on, then exit; or giveup."
+      echo "Nothing to open yet: no hyprland.lua, ~/.xinitrc or other desktop. Keep going, or giveup."
     fi
     echo
     continue
