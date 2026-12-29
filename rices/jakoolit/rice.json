@@ -1,0 +1,13 @@
+{
+  "title": "KooL's Hyprland Dots",
+  "author": "JaKooLit and LinuxBeginnings",
+  "look": "A colourful bar with dozens of layouts and styles to pick from, all recoloured by the wallpaper",
+  "repo": "https://github.com/LinuxBeginnings/Arch-Hyprland",
+  "wm": "Hyprland",
+  "ready": "waybar",
+  "settings": ".config/hypr/UserConfigs/monitors.lua",
+  "hint": "Super+D opens the launcher, Super+Enter a terminal, Super+W the wallpapers, Super+Alt+B the layouts of the bar, Super+T the colour themes, Super+H the list of keys.",
+  "try": ["super+d", "esc", "super+w", "esc", "super+alt+b", "esc", "super+t", "esc", "super+h", "esc", "super+enter"],
+  "steps": ["git clone --depth=1 https://github.com/LinuxBeginnings/Arch-Hyprland.git ~/Arch-Hyprland", "cd ~/Arch-Hyprland && ./install.sh"],
+  "minutes": 17
+}

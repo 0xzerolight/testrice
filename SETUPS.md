@@ -158,6 +158,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [iNiR](https://github.com/snowarch/iNiR) by snowarch · niri · 10 min · 3.4 GB
 
+## jakoolit
+
+![jakoolit](https://raw.githubusercontent.com/JaKooLit/screenshots/main/Hyprland-Dots-Showcase/default-waybar.png)
+
+[KooL's Hyprland Dots](https://github.com/LinuxBeginnings/Arch-Hyprland) by JaKooLit and LinuxBeginnings · Hyprland · 17 min · 3.0 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)
