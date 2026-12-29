@@ -23,11 +23,9 @@ sudo mount --mkdir -t 9p -o trans=virtio,version=9p2000.L,msize=512000${by_hand:
 sudo bash /run/testrice/guest/mirror
 # A setup installed by hand has this once it was saved, and is gone back into as it was left. Its lists of packages too:
 # with newer ones, the next package would come without the newer libraries it was made for.
-lists=
-[ ! -e /etc/testrice ] || lists="--dbpath $(mktemp -d)"
-# The network needs a moment after the start. Five minutes without the mirrors is the end, with pacman's own words in the log.
-timeout --foreground 300 bash -c "until sudo pacman -Sy $lists; do sleep 1; done"
-if [ -z "$lists" ]; then
+if [ ! -e /etc/testrice ]; then
+  # The network needs a moment after the start. Five minutes without the mirrors is the end, with pacman's own words in the log.
+  timeout --foreground 300 bash -c 'until sudo pacman -Sy; do sleep 1; done'
   # cloud-init left only English in Arch's list of languages, and an installer that turns on another one there gets none.
   # Installed again without it, glibc brings the whole list, with every language turned off.
   sudo rm /etc/locale.gen
