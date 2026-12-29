@@ -49,6 +49,8 @@ main() {
   if ! command -v python3 >/dev/null; then
     if command -v apt >/dev/null; then sudo apt install python3 <$terminal
     elif command -v pacman >/dev/null; then sudo pacman -S --needed python <$terminal
+    elif command -v dnf >/dev/null; then sudo dnf install python3 <$terminal
+    elif command -v zypper >/dev/null; then sudo zypper install python3 <$terminal
     fi || true
     command -v python3 >/dev/null || die "Python 3.11+ is missing. Install it, then run this again."
   fi

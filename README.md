@@ -36,8 +36,6 @@ Please leave a ⭐ star if you like testrice - it helps others find it :).
 curl -fsSL https://raw.githubusercontent.com/0xzerolight/testrice/main/install.sh | bash
 ```
 
-On Ubuntu and Arch this also installs the packages testrice needs.
-
 ### Requirements
 
 - x86-64 Linux

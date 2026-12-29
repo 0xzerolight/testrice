@@ -14,6 +14,11 @@ MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kern
            "https://mirrors.dotsrc.org/archlinux", "https://mirror.leaseweb.net/archlinux", "https://mirrors.mit.edu/archlinux",
            "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
 PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
+PACKAGES = {  # what gets them, by the program that does
+    "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc",
+    "pacman": "sudo pacman -S --needed qemu-desktop curl make gcc",
+    "dnf": "sudo dnf install qemu-system-x86 qemu-img make gcc",
+    "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc"}
 NEEDED, ALLOWED = {"title", "author", "repo", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
 
 
@@ -99,8 +104,8 @@ def check(window, installing, may_install=False):
     if os.uname().machine != "x86_64":
         lacks.append(f"x86-64 only, this is {os.uname().machine}.")
     missing = absent(window)
-    how = ("sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-system-modules-opengl qemu-utils curl make gcc" if shutil.which("apt") else
-           "sudo pacman -S --needed qemu-desktop curl make gcc" if shutil.which("pacman") else "")
+    # Silverblue, Bazzite and their like have dnf, but nothing can be installed with it.
+    how = "" if os.path.exists("/run/ostree-booted") else next((command for tool, command in PACKAGES.items() if shutil.which(tool)), "")
     if may_install and missing and how and not lacks:
         print(f"Installing the packages it needs:\n    {how}", flush=True)
         subprocess.run(how, shell=True)
