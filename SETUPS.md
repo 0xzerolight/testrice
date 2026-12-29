@@ -170,6 +170,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [LARBS](https://github.com/LukeSmithxyz/LARBS) by Luke Smith · dwm · 5 min · 1.4 GB
 
+## maui-shell
+
+![maui-shell](https://nxos.org/wp-content/uploads/2021/12/promo-0-scaled.jpg)
+
+[Maui Shell](https://github.com/Nitrux/maui-shell) by Nitrux · Cask · 7 min · 1.5 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)

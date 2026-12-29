@@ -1,0 +1,14 @@
+{
+  "title": "Maui Shell",
+  "author": "Nitrux",
+  "look": "One shell for desktop, tablet and phone: loose buttons along the top that open into cards, and a small dock below",
+  "repo": "https://github.com/Nitrux/maui-shell",
+  "wm": "Cask",
+  "session": "wayland",
+  "start": "env XDG_MENU_PREFIX=plasma- startcask-wayland",
+  "ready": "^Output",
+  "hint": "Super opens the launcher; click a program there to start it. Once one is open, use the dock's left button instead. At the top, click the bell, the switches or the volume for their cards.",
+  "try": ["super", "esc", "hold 793 904", "esc", "hold 44 68", "hold 1417 68", "hold 1521 68"],
+  "steps": ["install the packages listed in scripts/install-deps-fedora.sh by their Arch names, and: yay -S kcalutils luv-icon-theme-git", "git clone https://github.com/Nitrux/maui-shell", "maui-shell/scripts/deploy-all.sh", "XDG_MENU_PREFIX=plasma- startcask-wayland   (from a console)"],
+  "minutes": 7
+}
