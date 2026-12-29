@@ -48,7 +48,7 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 ![chadwm](https://raw.githubusercontent.com/siduck/chadwm/screenshots/screenshots/chadwm.png)
 
-[chadwm](https://github.com/siduck/chadwm) by siduck · dwm · 4 min · 1.0 GB
+[chadwm](https://github.com/siduck/chadwm) by siduck · dwm · 4 min · 1.1 GB
 
 ## clavis
 
@@ -72,7 +72,7 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 ![denial](https://raw.githubusercontent.com/denialwm/denial/main/assets/screenshots/glass-dashboard.png)
 
-[Denial](https://github.com/denialwm/denial) by Doctor Logix · Denial · 1 min · 0.4 GB
+[Denial](https://github.com/denialwm/denial) by Doctor Logix · Denial · 1 min · 0.5 GB
 
 ## direwolf
 
