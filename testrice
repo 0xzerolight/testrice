@@ -269,7 +269,8 @@ def pass_on(pipe):
 
 @contextlib.contextmanager
 def awake():
-    """This computer does not go to sleep by itself meanwhile. What holds it awake ends with its pipe, and so with this command however that ends."""
+    """This computer does not go to sleep by itself meanwhile. What holds it awake ends with its pipe, and so with this command however that ends.
+    Before systemd 257 nothing does: there a desktop is not held by what its own user asks for, and systemd-inhibit lacks the last option."""
     try:
         held = subprocess.Popen(["systemd-inhibit", "--what=sleep", "--who=testrice", "--why=installing a setup", "--no-ask-password", "cat"],
                                 stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
