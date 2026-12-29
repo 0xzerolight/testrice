@@ -212,6 +212,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [nwg-shell](https://github.com/nwg-piotr/nwg-shell) by Piotr Miller · sway · 2 min · 1.2 GB
 
+## ryoku
+
+![ryoku](https://raw.githubusercontent.com/Ryoku-dev/ryoku/main/docs/media/showroom/blue-hour.webp)
+
+[Ryoku](https://github.com/Ryoku-dev/ryoku) by the Ryoku team · Hyprland · 10 min · 6.3 GB
+
 ## serpantinum
 
 ![serpantinum](https://raw.githubusercontent.com/ilyamiro/serpantinum/master/docs/assets/previews/preview_1.png)
