@@ -382,6 +382,22 @@ def sound():
     return "none"
 
 
+def discrete():
+    """What sends a program to the graphics card that is put in beside the built-in one. A desktop draws on the built-in
+    one, and a window on it does too; a machine drawn there gets what that card has left. One full screen of animation
+    came to 10 pictures a second on a Radeon 610M and 60 on the GeForce next to it. The desktop's own word for it
+    where it has one, and otherwise NVIDIA's driver, which no built-in card has."""
+    for card in ask("switcherooctl", "list").split("\n\n"):
+        about = dict(re.findall(r"(Default|Discrete|Environment): +(.+)", card))
+        if (about.get("Default"), about.get("Discrete")) == ("no", "yes"):
+            return dict(pair.split("=", 1) for pair in about.get("Environment", "").split())
+    for card in pathlib.Path("/sys/class/drm").glob("card*/device/driver"):
+        started = card.with_name("boot_vga")  # the card this computer came up on; one without a plug for a screen has no such file
+        if card.resolve().name == "nvidia" and not (started.exists() and started.read_text() == "1\n"):
+            return {"__NV_PRIME_RENDER_OFFLOAD": "1", "__GLX_VENDOR_LIBRARY_NAME": "nvidia"}
+    return {}
+
+
 def credit(name):
     return name if "custom" in RICES[name] else f"{RICES[name]['title']} by {RICES[name]['author']}"
 
@@ -417,7 +433,7 @@ def open_desktop(name, image, size, headless):
                 "-fw_cfg", f"name=opt/testrice/session,file={HERE / 'guest/session'}", *tell("run", name), *tell("wm", "" if "custom" in rice else kind(rice)), *tell("ready", rice["ready"]),
                 *tell("settings", rice.get("settings")), *tell("start", rice.get("start") or (rice.get("wm", "").lower() if kind(rice) == "x11" else "")),
                 *tell("size", size), *tell("nudge", nudge), *tell("layout", layout), *tell("variant", variant), *tell("timezone", timezone())),
-                env=os.environ | {"TMPDIR": str(CACHE), "PULSE_PROP": "state.restore-props=false"}, start_new_session=True, stderr=open(f"{run}/errors", "w")) as vm:
+                env=({} if headless is not None else discrete()) | os.environ | {"TMPDIR": str(CACHE), "PULSE_PROP": "state.restore-props=false"}, start_new_session=True, stderr=open(f"{run}/errors", "w")) as vm:
             print(f"{whose}.{' Ctrl+Alt+F leaves full screen.' if full and headless is None else ''}\n  If it locks, the password is rice."
                   + (f"\n  {rice['hint']}" if "hint" in rice else ""), flush=True)
 
