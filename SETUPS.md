@@ -98,6 +98,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Dux Shell](https://github.com/duxlabs-dev/dux-shell) by Dux Labs · niri · 1 min · 0.5 GB
 
+## elenapan
+
+![elenapan](https://raw.githubusercontent.com/wiki/elenapan/dotfiles/assets/aphelion.png)
+
+[elena's dotfiles](https://github.com/elenapan/dotfiles) by elenapan · SwayFX · 3 min · 1.1 GB
+
 ## end-4
 
 ![end-4](https://github.com/user-attachments/assets/5d4e7d07-d0b4-4406-a4c9-ed7ba90e3fe4)
