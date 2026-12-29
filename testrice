@@ -567,8 +567,9 @@ def main():
         if on := [name for name, rice in RICES.items() if args.rice.lower() in rice.get("wm", "").lower().split()]:
             return listing(on)
     if args.rice not in RICES and (name := named(args.rice)):
-        args.rice = name
-        RICES.setdefault(name, custom(name))
+        # A link to a setup of the list is that setup, unless it was installed by hand from that link before.
+        args.rice = name if name in RICES else next((n for n, rice in RICES.items() if "custom" not in rice and named(rice["repo"]).lower() == name.lower()), name)
+        RICES.setdefault(args.rice, custom(args.rice))
     if args.rice not in RICES:
         near = difflib.get_close_matches(args.rice, RICES, 1)
         die(f'no setup "{args.rice}".' + (f" Did you mean {near[0]}?" if near else ""))
