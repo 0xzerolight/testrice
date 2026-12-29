@@ -60,7 +60,7 @@ def named(text):
     text = re.sub(r"/(tree|-/tree|src/branch)/(main|master)/?$", "", text)  # as copied from the browser
     text = re.sub(r"^((https?://)?(www\.)?github\.com/|git@github\.com:)", "", text).rstrip("/").removesuffix(".git")
     text = re.sub(r"^(?=[\w-]+\.[\w.-]+/)", "https://", text)  # a site typed without https://: no owner on GitHub has a dot in the name
-    return text if re.fullmatch(r"https?://[^\s/]+/\S+|[\w.-]+/[\w.-]+(/\S+)?", text, re.ASCII) else None
+    return text if re.fullmatch(r"https?://[^\s/]+/\S+|[\w-]+/[\w.-]+(/\S+)?", text, re.ASCII) else None
 
 
 def custom(name):
