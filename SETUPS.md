@@ -140,6 +140,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [HyDE](https://github.com/HyDE-Project/HyDE) by the HyDE Project · Hyprland · 13 min · 4.4 GB
 
+## hypryou
+
+![hypryou](https://raw.githubusercontent.com/koeqaife/hyprland-material-you/v2/assets/screenshot.png)
+
+[HyprYou](https://github.com/koeqaife/hyprland-material-you) by koeqaife · Hyprland · 5 min · 0.8 GB
+
 ## ml4w
 
 ![ml4w](https://ml4w.com/os/screen-2171.jpg)
