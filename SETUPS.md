@@ -236,6 +236,12 @@ Open any of these with `testrice NAME`. Times are for the first install; after t
 
 [Shorin Niri](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide) by SHORiN-KiWATA · niri · 6 min · 3.6 GB
 
+## tyde
+
+![tyde](https://raw.githubusercontent.com/FyshOS/tyde/develop/desktop-dark-current.png)
+
+[Tyde](https://github.com/FyshOS/tyde) by FyshOS · Tyde · 6 min · 0.8 GB
+
 ## yami
 
 ![yami](https://raw.githubusercontent.com/Trendorin/yami/main/.github/assets/desktop-en.webp)
