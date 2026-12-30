@@ -58,6 +58,8 @@ main() {
     elif command -v pacman >/dev/null; then sudo pacman -S --needed python <$terminal
     elif command -v dnf >/dev/null; then sudo dnf install python3 <$terminal
     elif command -v zypper >/dev/null; then sudo zypper install python3 <$terminal
+    elif command -v xbps-install >/dev/null; then sudo xbps-install -S python3 <$terminal
+    elif command -v apk >/dev/null; then sudo apk add python3 <$terminal
     fi || true
     command -v python3 >/dev/null || die "Python 3.11+ is missing. Install it, then run this again."
   fi

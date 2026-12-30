@@ -19,7 +19,9 @@ PACKAGES = {  # what gets them, by the program that does; NixOS has them from in
     "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc libc6-dev",
     "pacman": "sudo pacman -S --needed qemu-desktop curl make gcc",
     "dnf": "sudo dnf install qemu-system-x86 qemu-img make gcc",
-    "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc"}
+    "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc",
+    "xbps-install": "sudo xbps-install -S qemu-system-amd64 qemu-img curl make gcc",
+    "apk": "sudo apk add qemu-system-x86_64 qemu-img qemu-ui-gtk qemu-ui-opengl qemu-hw-display-virtio-gpu-gl qemu-hw-display-virtio-gpu-pci-gl qemu-audio-pa coreutils setpriv curl make gcc musl-dev linux-headers"}
 NEEDED, ALLOWED = {"title", "author", "repo", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
 
 
