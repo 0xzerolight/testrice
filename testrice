@@ -110,9 +110,10 @@ def check(window, installing, may_install=False):
     if os.uname().machine != "x86_64":
         lacks.append(f"x86-64 only, this is {os.uname().machine}.")
     missing = absent(window)
-    # Silverblue, Bazzite and their like have dnf, but nothing can be installed with it.
-    how = "" if os.path.exists("/run/ostree-booted") else next((command for tool, command in PACKAGES.items() if shutil.which(tool)), "")
-    if may_install and missing and how and not lacks:
+    # Silverblue, Bazzite and their like have dnf, but nothing can be installed with it; what is, is there after a restart.
+    atomic = os.path.exists("/run/ostree-booted")
+    how = "rpm-ostree install qemu-system-x86 qemu-img make gcc && systemctl reboot" if atomic else next((command for tool, command in PACKAGES.items() if shutil.which(tool)), "")
+    if may_install and missing and how and not atomic and not lacks:
         print(f"Installing the packages it needs:\n    {how}", flush=True)
         subprocess.run(how, shell=True)
         missing = absent(window)
