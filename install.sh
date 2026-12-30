@@ -61,6 +61,8 @@ main() {
     fi || true
     command -v python3 >/dev/null || die "Python 3.11+ is missing. Install it, then run this again."
   fi
+  # The system's own Python wherever it will do: the first one in PATH can be an old one of pyenv, conda or a virtual environment.
+  if /usr/bin/python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then sed -i '1s|.*|#!/usr/bin/python3|' "$app/testrice"; fi
   "$app/testrice" --setup <$terminal
   say "testrice is installed. Open a desktop:  $next"
 }
