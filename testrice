@@ -16,7 +16,7 @@ MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kern
            "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
 PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
 PACKAGES = {  # what gets them, by the program that does; NixOS has them from install.sh
-    "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc",
+    "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc libc6-dev",
     "pacman": "sudo pacman -S --needed qemu-desktop curl make gcc",
     "dnf": "sudo dnf install qemu-system-x86 qemu-img make gcc",
     "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc"}
@@ -89,6 +89,9 @@ def ask(*command):
 def absent(window):
     """The programs, and the parts of qemu, that are not installed."""
     missing = [t for t in ("qemu-system-x86_64", "qemu-img", "curl", *(() if (CACHE / PASST).exists() else ("make", "cc"))) if not shutil.which(t)]
+    # Debian's gcc only recommends them, and who turned recommendations off has a compiler that compiles nothing.
+    if not (CACHE / PASST).exists() and "cc" not in missing and not ask("cc", "-E", "-include", "errno.h", "-x", "c", os.devnull):
+        missing.append("the C library's headers")
     if window and "qemu-system-x86_64" not in missing:
         if "gtk" not in ask("qemu-system-x86_64", "-display", "help").split():
             missing.append("qemu's GTK window")
