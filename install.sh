@@ -58,9 +58,13 @@ main() {
     elif command -v pacman >/dev/null; then sudo pacman -S --needed python <$terminal
     elif command -v dnf >/dev/null; then sudo dnf install python3 <$terminal
     elif command -v zypper >/dev/null; then sudo zypper install python3 <$terminal
+    elif command -v xbps-install >/dev/null; then sudo xbps-install -S python3 <$terminal
+    elif command -v apk >/dev/null; then sudo apk add python3 <$terminal
     fi || true
     command -v python3 >/dev/null || die "Python 3.11+ is missing. Install it, then run this again."
   fi
+  # The system's own Python wherever it will do: the first one in PATH can be an old one of pyenv, conda or a virtual environment.
+  if /usr/bin/python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then sed -i '1s|.*|#!/usr/bin/python3|' "$app/testrice"; fi
   "$app/testrice" --setup <$terminal
   say "testrice is installed. Open a desktop:  $next"
 }

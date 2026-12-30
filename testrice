@@ -16,10 +16,12 @@ MIRRORS = [OFFICIAL, "https://fastly.mirror.pkgbuild.com", "https://mirrors.kern
            "https://mirrors.tuna.tsinghua.edu.cn/archlinux"]
 PASST, PASST_SHA256 = "passt-2026_12_23.4f22a85", "167229b69a1cfa1c089620de5985751105ae779d741f82947d0615aca80ebacd"
 PACKAGES = {  # what gets them, by the program that does; NixOS has them from install.sh
-    "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc",
+    "apt": "sudo apt update && sudo apt install qemu-system-x86 qemu-system-gui qemu-utils curl make gcc libc6-dev",
     "pacman": "sudo pacman -S --needed qemu-desktop curl make gcc",
     "dnf": "sudo dnf install qemu-system-x86 qemu-img make gcc",
-    "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc"}
+    "zypper": "sudo zypper install qemu-x86 qemu-ui-gtk qemu-ui-opengl qemu-audio-pa qemu-img curl make gcc",
+    "xbps-install": "sudo xbps-install -S qemu-system-amd64 qemu-img curl make gcc",
+    "apk": "sudo apk add qemu-system-x86_64 qemu-img qemu-ui-gtk qemu-ui-opengl qemu-hw-display-virtio-gpu-gl qemu-hw-display-virtio-gpu-pci-gl qemu-audio-pa coreutils setpriv curl make gcc musl-dev linux-headers"}
 NEEDED, ALLOWED = {"title", "author", "repo", "wm", "ready", "hint"}, {"start", "settings", "try", "minutes", "session"}
 
 
@@ -89,6 +91,9 @@ def ask(*command):
 def absent(window):
     """The programs, and the parts of qemu, that are not installed."""
     missing = [t for t in ("qemu-system-x86_64", "qemu-img", "curl", *(() if (CACHE / PASST).exists() else ("make", "cc"))) if not shutil.which(t)]
+    # Debian's gcc only recommends them, and who turned recommendations off has a compiler that compiles nothing.
+    if not (CACHE / PASST).exists() and "cc" not in missing and not ask("cc", "-E", "-include", "errno.h", "-x", "c", os.devnull):
+        missing.append("the C library's headers")
     if window and "qemu-system-x86_64" not in missing:
         if "gtk" not in ask("qemu-system-x86_64", "-display", "help").split():
             missing.append("qemu's GTK window")
@@ -105,9 +110,10 @@ def check(window, installing, may_install=False):
     if os.uname().machine != "x86_64":
         lacks.append(f"x86-64 only, this is {os.uname().machine}.")
     missing = absent(window)
-    # Silverblue, Bazzite and their like have dnf, but nothing can be installed with it.
-    how = "" if os.path.exists("/run/ostree-booted") else next((command for tool, command in PACKAGES.items() if shutil.which(tool)), "")
-    if may_install and missing and how and not lacks:
+    # Silverblue, Bazzite and their like have dnf, but nothing can be installed with it; what is, is there after a restart.
+    atomic = os.path.exists("/run/ostree-booted")
+    how = "rpm-ostree install qemu-system-x86 qemu-img make gcc && systemctl reboot" if atomic else next((command for tool, command in PACKAGES.items() if shutil.which(tool)), "")
+    if may_install and missing and how and not atomic and not lacks:
         print(f"Installing the packages it needs:\n    {how}", flush=True)
         subprocess.run(how, shell=True)
         missing = absent(window)
